@@ -31,8 +31,16 @@ dist-webapp/
 .trae-html-share-packages/
 migration/
 drafts/
+draft_*_folder/
 dist-server/
 .vscode/
+
+# PGlite 数据库的一次性排查/修复脚本（本地排障用，不是产品代码）
+pg-recover.mjs
+pgctl-dump.mjs
+wal-audit.mjs
+try-open-copy.mjs
+cleanup-dup-accounts.mjs
 
 # tsc -b 的增量缓存（项目的类型检查走 tsc -p <cfg> --noEmit，不会产出它）
 *.tsbuildinfo
