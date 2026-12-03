@@ -1,5 +1,7 @@
 appId: ai.marswave.colamd
-productName: ColaMD
+# 产品名（界面上显示的名字）。appId 不跟着改：改了 macOS 会当成另一个应用，
+# 装新版就变成两个图标并存，用户还得多下载一份。
+productName: 明应开物
 copyright: Copyright © 2024-2026 marswave.ai
 
 directories:

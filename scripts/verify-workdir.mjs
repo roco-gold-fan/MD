@@ -9,10 +9,32 @@
 // 「换个脚本跑就换了初始状态」的假红。所以是每个脚本一份，而不是全仓一份。
 import { mkdirSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 
 const ROOT = join(homedir(), 'Library', 'Caches', 'colamd-verify')
+
+/**
+ * 仓库根目录。
+ *
+ * 用 fileURLToPath 换路径，不用 `new URL('..', import.meta.url).pathname`：后者在
+ * Windows 上给出的是 `/D:/MD/ColaMD`（带前导斜杠的盘符），拼出来的路径解析不了模块
+ * （2026-10-26 在 Windows 上撞到）。
+ */
+export const APP_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
+
+/**
+ * electron 的可执行文件路径。
+ *
+ * 不要用 `npx electron`：npx 在 Windows 上是 .cmd，`spawn` 找不到它（ENOENT），
+ * 在 macOS/Linux 上却能跑通——所以这个坑只在 Windows 上现形。认准二进制路径两边都对。
+ */
+export function electronBinary() {
+  const require = createRequire(join(APP_ROOT, 'package.json'))
+  return require('electron')
+}
 
 function wipe(path) {
   try {
@@ -31,17 +53,43 @@ function wipe(path) {
  * Ctrl-C、我手滑）时那个 finally 根本不会跑到，窗口虽然是离屏的，进程照样挂在
  * 机器上。2026-10-06 用户看见「还开着七个 app」，清出来 42 个进程，最早的是当天早上
  * 的探针。杀完再确认一次，所以这里连 SIGKILL 都要来一遍。
+ *
+ * Windows 上没有 pkill，所以走 PowerShell 的 Win32_Process 查询按命令行匹配。
+ * 两条路径杀的是同一批进程：Electron 的主进程与它带起来的 gpu / renderer / utility
+ * 子进程命令行里都带 --user-data-dir，标记就在那里面。
  */
 export function stopVerifyApp(marker = ROOT) {
+  if (process.platform === 'win32') {
+    stopVerifyAppWindows(marker)
+    return
+  }
   for (const signal of ['-TERM', '-KILL']) {
     spawnSync('pkill', [signal, '-f', marker], { stdio: 'ignore' })
   }
 }
 
+/** Windows 版：按命令行里的标记找进程并结束掉。 */
+function stopVerifyAppWindows(marker) {
+  const script = [
+    `$marker = ${JSON.stringify(marker)}`,
+    '$procs = Get-CimInstance Win32_Process -Filter "Name=\'electron.exe\'" -ErrorAction SilentlyContinue',
+    'if ($procs) {',
+    '  $procs | Where-Object { $_.CommandLine -like "*$marker*" } | ForEach-Object {',
+    '    Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue',
+    '  }',
+    '}'
+  ].join('\n')
+  spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { stdio: 'ignore' })
+}
+
 export function verifyWorkdir(name) {
   const dir = join(ROOT, name)
-  // 只擦自己名下这一格，别碰 Caches 里别人的东西
-  if (!dir.startsWith(`${ROOT}/`)) throw new Error(`工作目录必须落在 ${ROOT} 下：${dir}`)
+  // 只擦自己名下这一格，别碰 Caches 里别人的东西。
+  // 判据用 resolve 比，不用字符串前缀比：Windows 上 join 给的是 `\`，而 ROOT+'/'
+  // 是 `/`，前缀比在这里会永远为假（2026-10-26 在 Windows 上撞到）。
+  if (resolve(dir) !== join(resolve(ROOT), name) || !dir.startsWith(ROOT)) {
+    throw new Error(`工作目录必须落在 ${ROOT} 下：${dir}`)
+  }
   // 上一轮要是被强杀了，先把它的进程收掉，再擦目录：不然进程还占着文件
   stopVerifyApp(ROOT)
   wipe(dir)

@@ -1,4 +1,4 @@
-import { createEditor, focusEditor, getMarkdown, getEditorView, getEditorScroller, onEditorJumpPhase, setMarkdown, setEditorEditable, getEditorState, restoreEditorState, applyMarkdownStyle, runFormatCommand, jumpToLine, jumpToHeading, setCleanExport, setDocumentFileUrl, type FormatCommandId } from './editor/editor'
+import { createEditor, focusEditor, getMarkdown, getEditorView, getEditorScroller, onEditorJumpPhase, setMarkdown, setEditorEditable, getEditorState, restoreEditorState, applyMarkdownStyle, runFormatCommand, jumpToLine, jumpToAnchor, setCleanExport, setDocumentFileUrl, type FormatCommandId } from './editor/editor'
 import { markdownForWord } from './editor/mermaid-export'
 import { withDiagramZoomPaused } from './editor/mermaid-bridge'
 import { jumpToSourceLine, sourcePositionTop } from './editor/source-line'
@@ -8,6 +8,7 @@ import { isPresenting, startSlideshow, stopSlideshow } from './slideshow'
 import { enterPrintLayout, exitPrintLayout } from './slides-export'
 import { enterPaperLayout, exitPaperLayout } from './print-layout'
 import { SearchPanel } from './editor/search-panel'
+import { sourceOutline, type OutlineItem } from './editor/outline'
 import { applyTheme, loadSavedTheme } from './themes/theme-manager'
 import { setUiLanguage, isChinese, type UiLanguage } from './ui-language'
 import { applyEditorFont, clearEditorFont, loadSavedEditorFont, resetEditorFontSize, showFontSettingsModal, stepEditorFontSize } from './editor/font-settings'
@@ -774,7 +775,7 @@ function bindTabBar(api: import('../preload/index').ElectronAPI): void {
           return
         }
         if (sourceModeActive) exitSourceMode()
-        jumpToHeading(fragment!)
+        jumpToAnchor(fragment!)
       }))
     }).catch(() => { /* next file still opens */ })
   }
@@ -1016,7 +1017,7 @@ function updateSourceToggle(): void {
 function updateUiLanguage(): void {
   const zh = isChinese()
   document.documentElement.lang = zh ? 'zh-CN' : 'en'
-  document.title = 'ColaMD'
+  document.title = '明应开物'
   untitledName = zh ? '未命名' : 'Untitled'
   fileTabEl().textContent = zh ? '文件' : 'Files'
   outlineTabEl().textContent = zh ? '大纲' : 'Outline'
@@ -1173,42 +1174,8 @@ function setPanelMode(mode: 'files' | 'outline'): void {
   if (mode === 'outline') renderOutline()
 }
 
-interface OutlineItem {
-  level: number
-  title: string
-  line?: number
-}
-
-function sourceOutline(content: string): OutlineItem[] {
-  const items: OutlineItem[] = []
-  // 代码围栏里的 `#` 是注释，不是标题（#137：Python、shell、YAML 的注释都进过大纲）。
-  // 记一下当前在不在围栏里，以及是哪种围栏、多长：```` 开头的块里出现 ``` 不算闭合。
-  let fence: { char: string; length: number } | null = null
-  content.split(/\r?\n/).forEach((line, index) => {
-    const fenceMatch = /^\s{0,3}(`{3,}|~{3,})/.exec(line)
-    if (fenceMatch) {
-      const marker = fenceMatch[1]
-      if (!fence) {
-        fence = { char: marker[0], length: marker.length }
-      } else if (marker[0] === fence.char && marker.length >= fence.length) {
-        fence = null
-      }
-      return
-    }
-    if (fence) return
-    const match = /^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$/.exec(line)
-    if (!match) return
-    const title = match[2].replace(/!?(?:\[([^\]]*)\])\([^)]*\)/g, '$1').replace(/[*_`]/g, '').trim()
-    if (title) items.push({ level: match[1].length, title, line: index })
-  })
-  return items
-}
-
-// 大纲从源码文本里读，不从渲染后的 DOM 里找。
-//
-// 旧实现是查 `#editor .ProseMirror h1…h6`，因为 ProseMirror 会把标题渲成真的 <h1> 标签。
-// CodeMirror 不这样做：标题只是带上装饰的一行文本。从文本解析本来就更该是对的做法，
-// 它跟「怎么画」无关，读源码模式与视觉模式能用同一份逻辑。
+// 大纲的解析在 editor/outline.ts：桌面端与网页版共用一份，
+// 两边给出的大纲永远一致。
 function visualOutline(): OutlineItem[] {
   return sourceOutline(getMarkdown())
 }
@@ -2205,7 +2172,7 @@ function reportRuntimeError(where: string, err: unknown): void {
   const key = text.slice(0, 300)
   if (reportedErrors.has(key) || reportedErrors.size >= 50) return
   reportedErrors.add(key)
-  console.error(`ColaMD ${where}:`, err)
+  console.error(`明应开物 ${where}:`, err)
   void window.electronAPI.logRendererError(`[${where}] ${text}`)
 }
 window.addEventListener('error', (event) => reportRuntimeError('error', event.error ?? event.message))
@@ -2214,6 +2181,6 @@ window.addEventListener('unhandledrejection', (event) => reportRuntimeError('unh
 // A packaged app has no console: without the IPC copy of this, a renderer that
 // dies during init leaves nothing behind but a white window (#126).
 init().catch((e) => {
-  console.error('ColaMD init failed:', e)
+  console.error('明应开物 init failed:', e)
   void window.electronAPI.logRendererError(e instanceof Error ? (e.stack ?? e.message) : String(e))
 })

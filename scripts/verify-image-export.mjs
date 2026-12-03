@@ -12,9 +12,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { assertBuildFresh } from './build-freshness.mjs'
-import { stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
-
-const APP = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
+import { APP_ROOT as APP, electronBinary, stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
 assertBuildFresh()
 const { dir: WORK } = verifyWorkdir('image-export')
 
@@ -139,18 +137,20 @@ async function runCase(testCase) {
   const out = join(dir, `${testCase.name}.png`)
   writeFileSync(fixture, document(testCase.rows), 'utf8')
 
-  const child = spawn('npx', ['electron', 'scripts/offscreen-window.cjs', fixture, `--user-data-dir=${join(dir, 'udd')}`,
+  const child = spawn(electronBinary(), ['scripts/offscreen-window.cjs', fixture, `--user-data-dir=${join(dir, 'udd')}`,
     // sRGB：macOS 的显示色彩管理会把取色值整体挪动，验证要在确定的色彩空间里做
     '--force-color-profile=srgb',
     `--remote-debugging-port=${port}`, `--inspect=${inspect}`
   ], { cwd: APP, stdio: 'ignore', detached: true })
 
+  let renderer = null
+  let main = null
   try {
     const page = await waitTarget(port, (t) => t.type === 'page' && /index\.html/.test(t.url))
     const mainTarget = await waitTarget(inspect, (t) => t.type === 'node')
-    const renderer = await connect(page.webSocketDebuggerUrl)
+    renderer = await connect(page.webSocketDebuggerUrl)
     await renderer.send('Emulation.setFocusEmulationEnabled', { enabled: true })
-    const main = await connect(mainTarget.webSocketDebuggerUrl)
+    main = await connect(mainTarget.webSocketDebuggerUrl)
 
     // 测试不许占用屏幕：连上就藏好，并且别让导出流程把窗口叫回来
     await evaluate(main, `(() => {
@@ -191,11 +191,13 @@ async function runCase(testCase) {
       .map((file) => join(dir, file))
 
     const analysed = await evaluate(main, analyseCode(pages, testCase.rows))
-    renderer.close()
-    main.close()
     return { pages, analysed }
   } finally {
+    // 调试 socket 与子进程都要收掉，不然事件循环不空，脚本跑完了也不退出
+    renderer?.close()
+    main?.close()
     stopVerifyApp(WORK)
+    if (child.exitCode === null) child.kill()
     await sleep(300)
   }
 }

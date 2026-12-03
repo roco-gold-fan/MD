@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>明应开物</title>
+</head>
+<body>
+  <!-- 登录页。未登录时整页只有它。 -->
+  <div id="auth-screen">
+    <!-- 语言按钮也放在登录页上：顶栏那颗按钮在 #app 里，登录前看不见。
+         用户还没进应用就得读懂这个登录页，读不懂就没法登录——
+         所以这里也得给一个入口。 -->
+    <button id="lang-btn-auth" class="lang-toggle" type="button" aria-label="界面语言" data-i18n-aria-label="toolbar.language">
+      <span class="lang-label">EN</span>
+    </button>
+    <form id="auth-form" autocomplete="on">
+      <h1>明应开物</h1>
+      <p id="auth-subtitle">登录以继续</p>
+      <label id="auth-name-field" hidden>
+        <span data-i18n="auth.name">昵称</span>
+        <input id="auth-name" type="text" autocomplete="nickname">
+      </label>
+      <label>
+        <span data-i18n="auth.email">邮箱</span>
+        <input id="auth-email" type="email" autocomplete="username" required>
+      </label>
+      <label>
+        <span data-i18n="auth.password">密码</span>
+        <input id="auth-password" type="password" autocomplete="current-password" required minlength="8">
+      </label>
+      <div id="auth-error" role="alert" hidden></div>
+      <button id="auth-submit" type="submit">登录</button>
+      <button id="auth-toggle" type="button">没有账号？注册</button>
+    </form>
+  </div>
+
+  <!-- 应用外壳。未登录时隐藏。 -->
+  <div id="app" hidden>
+    <!-- 左侧工作区。网页版没有菜单栏，所有入口都得摆在明面上：
+         导航（文件 / 大纲 / 回收站 / 添加知识库）、新建、搜索、工具都在这一列。
+         这一列贯穿整个窗口高度，右侧才是标签行与正文。 -->
+    <aside id="file-panel">
+      <div class="ws-brand">
+        <!-- 左上角的方形标记：像素小电脑（明仔）。
+             底图由 main.ts 设进来（Vite 只会打包 import 进来的图），
+             所以这里不写死路径，「明」字也一并去掉——它被图盖住了。 -->
+        <span class="ws-mark" aria-hidden="true"></span>
+        <!-- 标题位：进应用后由 main.ts 填当前登录者昵称；未登录兜底显示产品名。 -->
+        <span class="ws-title" id="ws-title">明应开物</span>
+      </div>
+
+      <!-- 顶部只有一个「新建」：建自己的库和收别人的库都在这张卡里，
+           不再单挂一颗常年不怎么点的「添加」。 -->
+      <div class="ws-new-row">
+        <button id="new-doc-btn" class="ws-new" type="button" aria-label="新建" data-i18n-aria-label="toolbar.new">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <line x1="8" y1="3" x2="8" y2="13"/>
+            <line x1="3" y1="8" x2="13" y2="8"/>
+          </svg>
+          <span data-i18n="rail.new">新建</span>
+        </button>
+      </div>
+
+      <div id="file-new-row" hidden></div>
+
+      <div id="file-search-wrap" class="ws-search">
+        <svg class="ws-search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5"/>
+          <line x1="10.5" y1="10.5" x2="14" y2="14"/>
+        </svg>
+        <input id="file-search" type="search" placeholder="搜索文件" autocomplete="off" spellcheck="false" data-i18n-placeholder="panel.search">
+      </div>
+
+      <nav class="ws-nav" aria-label="侧栏内容">
+        <div class="ws-nav-row">
+          <button id="file-panel-files" class="ws-nav-item active expanded" type="button" aria-selected="true" aria-expanded="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1.8 4.2a1 1 0 0 1 1-1h3.3l1.2 1.6h5.9a1 1 0 0 1 1 1v6.6a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/>
+            </svg>
+            <span data-i18n="panel.files">知识库</span>
+          </button>
+          <span class="ws-nav-actions">
+            <button id="upload-files-btn" class="ws-nav-add ws-nav-ico" type="button"
+                    aria-label="上传文件" data-i18n-aria-label="main.uploadLabel">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 10.5V2.5M4.8 5.7L8 2.5l3.2 3.2M2.8 11.5v2h10.4v-2"/>
+              </svg>
+            </button>
+          </span>
+        </div>
+
+        <!-- 鏂囨。鍒楄〃鎸傚湪銆岀煡璇嗗簱銆嶈繖涓€椤逛笅闈細鐐瑰摢涓€绡囷紝鍙宠竟灏辨槸鍝竴绡囥€?-->
+        <ul id="file-list" class="kb-tree"></ul>
+
+        <!-- 鍏变韩鏉ョ殑搴撳苟鍏ュ悓涓€妫靛垪琛細璺熻嚜宸辩殑搴撴帓鍦ㄤ竴璧凤紝鍚嶅瓧鍚庨潰鎸傘€屽叡浜€嶆爣绛俱€?-->
+        <ul id="shared-list" class="kb-tree"></ul>
+
+        <!-- 文档列表不再挤在侧栏里：它是右半边「知识库」页的主体内容。 -->
+
+        <button id="file-panel-trash" class="ws-nav-item" type="button" aria-selected="false" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 4.5h10"/>
+            <path d="M5.2 4.5V3.4a.9.9 0 0 1 .9-.9h3.8a.9.9 0 0 1 .9.9v1.1"/>
+            <path d="M4.2 4.5l.7 8a.9.9 0 0 0 .9.8h4.4a.9.9 0 0 0 .9-.8l.7-8"/>
+          </svg>
+          <span data-i18n="panel.trash">回收站</span>
+        </button>
+        <!-- 回收站的内容不在侧栏里：点这一栏，主区整块换成回收站页面。 -->
+
+        <button id="file-panel-settings" class="ws-nav-item" type="button" aria-selected="false" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.4"/>
+            <path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6"/>
+            <path d="M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3L3.6 12.4"/>
+          </svg>
+          <span data-i18n="panel.settings">设置</span>
+        </button>
+      </nav>
+
+    </aside>
+
+    <div id="titlebar">
+      <!-- 开着的这几篇：横着排在顶栏，像桌面端那样一排切换。
+           原来它竖着塞在正文左边那一列里，挤在大纲上方，
+           位置太偏、还把大纲推窄了。 -->
+      <div id="tab-bar"></div>
+      <span id="save-status" aria-live="polite"></span>
+      <button id="kb-people-btn" type="button" hidden
+        aria-label="查看成员和权限" data-i18n-aria-label="main.peopleAria">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="6" cy="5.4" r="2.1"/>
+          <path d="M2.3 12.2c0-2 1.7-3.1 3.7-3.1s3.7 1.1 3.7 3.1"/>
+          <circle cx="11.3" cy="5.9" r="1.6"/>
+          <path d="M11.3 9.4c1.5 0 2.7.9 2.7 2.5"/>
+        </svg>
+        <span id="kb-people-label"></span>
+      </button>
+      <button id="outline-toggle-btn" type="button" aria-pressed="false"
+        aria-label="显示 / 隐藏大纲" data-i18n-aria-label="toolbar.outlineToggle">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 4h11M2.5 8h7M2.5 12h9"/>
+        </svg>
+        <span class="toolbar-tip" data-i18n="toolbar.outlineToggle">显示 / 隐藏大纲</span>
+      </button>
+      <button id="file-toggle-btn" type="button" aria-label="显示 / 隐藏文件列表" data-i18n-aria-label="toolbar.filePanel">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>
+          <line x1="10.7" y1="3" x2="10.7" y2="13"/>
+        </svg>
+        <span class="toolbar-tip" data-i18n="toolbar.filePanel">显示 / 隐藏文件列表</span>
+      </button>
+      <button id="search-btn" type="button" aria-label="查找" data-i18n-aria-label="toolbar.find">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5"/>
+          <line x1="10.5" y1="10.5" x2="14" y2="14"/>
+        </svg>
+        <span class="toolbar-tip" data-i18n="rail.find">查找</span>
+      </button>
+
+    </div>
+
+    <div id="hover-tip" hidden></div>
+
+    <input id="file-upload-input" type="file" multiple hidden>
+
+    <div id="panel-resizer" aria-hidden="true"></div>
+
+    <!-- 主区页：回收站 / 设置。
+         点这两个入口时，主区整块换成它们自己的界面；只有点「文件」才是
+         可以编辑的正文。这样"回收站""设置"就不会挂在一张可写文档的底下了。 -->
+    <div id="main-pages" hidden>
+      <section id="main-trash" class="main-page" hidden>
+        <header class="main-head">
+          <h1 data-i18n="panel.trash">回收站</h1>
+          <p class="main-sub" data-i18n="main.trashHint">点「恢复」放回「知识库」里；这里点「删除」就真删了，找不回来。</p>
+        </header>
+        <div id="trash-toolbar" class="trash-toolbar"></div>
+        <ul id="trash-list" class="trash-grid"></ul>
+      </section>
+
+      <section id="main-settings" class="main-page" hidden>
+        <header class="main-head">
+          <h1 data-i18n="panel.settings">设置</h1>
+          <p class="main-sub" data-i18n="main.settingsHint">点一套主题就立刻换上；颜色只有这 12 套内置的。</p>
+        </header>
+
+        <!-- 当前登录者。名字由外壳在启动 / 登录后填进来；拿不到就整行隐藏。 -->
+        <div class="main-block">
+          <h2 data-i18n="rail.account">账号</h2>
+          <div class="ws-user" id="ws-user" hidden>
+            <span class="ws-avatar" id="ws-avatar" aria-hidden="true"></span>
+            <div class="ws-user-main">
+              <span class="ws-account" id="ws-account"></span>
+              <span class="ws-account-email" id="ws-account-email"></span>
+            </div>
+            <button id="profile-edit-btn" class="main-row-action" type="button" data-i18n="profile.edit">修改昵称</button>
+          </div>
+          <div class="profile-edit" id="profile-edit" hidden>
+            <input id="profile-name-input" type="text" maxlength="30" autocomplete="off" data-i18n-placeholder="profile.placeholder" placeholder="输入昵称" />
+            <div class="profile-edit-actions">
+              <button id="profile-save" type="button" data-i18n="profile.save">保存</button>
+              <button id="profile-cancel" type="button" data-i18n="profile.cancel">取消</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="main-block">
+          <h2 data-i18n="shortcuts.title">快捷键</h2>
+          <div class="shortcut-list" id="shortcut-list"></div>
+          <div class="shortcut-footer">
+            <button id="shortcut-reset-all" type="button" hidden></button>
+          </div>
+        </div>
+
+        <div class="main-block" id="agent-keys-block"></div>
+
+        <div class="main-block">
+          <h2 data-i18n="rail.theme">主题</h2>
+          <div id="theme-grid" class="theme-grid" role="radiogroup" aria-label="主题"></div>
+        </div>
+
+        <div class="main-block">
+          <h2 data-i18n="main.more">其它</h2>
+          <button id="lang-btn" class="main-row" type="button" aria-label="界面语言" data-i18n-aria-label="toolbar.language">
+            <span class="lang-label">EN</span>
+            <span class="main-row-text" data-i18n="rail.language">语言</span>
+          </button>
+          <button id="logout-btn" class="main-row" type="button" aria-label="退出登录" data-i18n-aria-label="toolbar.logout">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 3.5H3.5v9H6"/>
+              <path d="M9.5 5.5 12.5 8l-3 2.5"/>
+              <line x1="12" y1="8" x2="7" y2="8"/>
+            </svg>
+            <span class="main-row-text" data-i18n="rail.logout">退出</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="editor-region">
+      <div id="editor-body">
+        <!-- 这篇知识库自己的大纲：浮在正文左边的一张抽屉，点标题跳到那一行。
+             它不占布局宽度（正文左边不再被挖掉 210px），收起时正文完整地往左长出来。
+
+             「返回知识库」原来在这一列顶上。大纲成了浮层以后，这一列不再常驻，
+             返回键也就没地方待了——它挪到顶栏，跟标签条、大纲开关并排。 -->
+        <aside id="editor-outline">
+          <div class="editor-outline-head">
+            <span data-i18n="panel.outline">大纲</span>
+            <button id="editor-outline-collapse" type="button" aria-pressed="true" aria-label="收起大纲" data-i18n-aria-label="toolbar.outlineCollapse">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.5 3.5L5 8l4.5 4.5"/>
+              </svg>
+            </button>
+          </div>
+          <ul id="editor-outline-list"></ul>
+        </aside>
+        <div id="editor"></div>
+      </div>
+
+      <div id="editor-statusbar">
+        <button id="word-count" class="ws-stat" type="button" aria-label="文档统计" data-i18n-aria-label="toolbar.wordCount">
+          <span class="word-count-tip">0 字 · 0 词 · 0 段</span>
+        </button>
+        <div id="editor-statusbar-right" class="editor-statusbar-right">
+          <div class="ws-textsize">
+            <span class="ws-textsize-label" data-i18n="rail.textSize">字号</span>
+            <div class="ws-seg" role="group" aria-label="字号">
+              <button id="zoom-out-btn" type="button" aria-label="缩小字号 (⌘-)" data-i18n-aria-label="toolbar.zoomOut">A−</button>
+              <button id="zoom-in-btn" type="button" aria-label="放大字号 (⌘+)" data-i18n-aria-label="toolbar.zoomIn">A+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 冲突弹窗：两份内容都在，用户自己选。 -->
+  <div id="conflict-dialog" hidden>
+    <div class="dialog-card">
+      <h2 data-i18n="conflict.title">这份文档在别处被改过</h2>
+      <p data-i18n="conflict.body">两边的内容不一样。选一个留下来，另一个会存成副本，不会丢。</p>
+      <div class="dialog-actions">
+        <button id="conflict-keep-mine" type="button" data-i18n="conflict.keepMine">保留我这边的</button>
+        <button id="conflict-take-theirs" type="button" data-i18n="conflict.takeTheirs">用服务器上的</button>
+      </div>
+      <button id="conflict-close" type="button" class="dialog-close" aria-label="关闭" data-i18n-aria-label="conflict.close">×</button>
+    </div>
+  </div>
+
+  <div id="logout-confirm" class="dialog-mask" hidden>
+    <div class="dialog-card">
+      <h2 data-i18n="main.logoutTitle">退出登录？</h2>
+      <p data-i18n="main.logoutBody">退出后要重新输入账号和密码才能继续编辑。</p>
+      <div class="dialog-actions">
+        <button id="logout-cancel" type="button" data-i18n="main.logoutCancel">取消</button>
+        <button id="logout-ok" type="button" data-i18n="main.logoutOk">退出</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-confirm" class="dialog-mask" hidden>
+    <div class="dialog-card">
+      <h2 id="app-confirm-title"></h2>
+      <p id="app-confirm-body"></p>
+      <div class="dialog-actions">
+        <button id="app-confirm-cancel" type="button">取消</button>
+        <button id="app-confirm-ok" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 「新建」打开这张卡，两件事放在一起：
+       上面起名字建自己的库，下面粘别人的分享链接加入。
+       剪贴板里正好是一条分享链接时，下栏会替人填好，省一次粘贴。 -->
+  <div id="kb-create-dialog" class="dialog-mask" hidden>
+    <div class="dialog-card kb-create-card">
+      <div class="dialog-head">
+        <h2 data-i18n="main.newTitle">新建知识库</h2>
+        <button id="kb-create-close" class="dialog-close" type="button"
+                aria-label="关闭" data-i18n-aria-label="main.dialogClose">×</button>
+      </div>
+      <p data-i18n="main.newBody">给它起个名字，之后随时可以改。</p>
+      <div class="kb-create-row">
+        <input id="new-kb-name" type="text" autocomplete="off" spellcheck="false"
+               data-i18n-placeholder="main.newPlaceholder" placeholder="知识库名称">
+        <button id="new-kb-ok" class="kb-create-action" type="button" disabled
+                data-i18n="main.newOk">创建</button>
+      </div>
+      <div class="kb-create-or"><span data-i18n="main.kbOr">或</span></div>
+      <p class="kb-join-hint" data-i18n="main.joinBody">别人发来的分享链接，粘在这里就能加入。</p>
+      <div class="kb-create-row">
+        <input id="join-kb-code" type="text" autocomplete="off" spellcheck="false"
+               aria-label="分享链接" data-i18n-aria-label="main.joinCodeLabel"
+               data-i18n-placeholder="main.joinCodePlaceholder" placeholder="粘贴整条分享链接">
+        <button id="join-kb-ok" class="kb-create-action" type="button"
+                data-i18n="main.joinOk">加入</button>
+      </div>
+      <p id="join-kb-error" class="dialog-error" hidden></p>
+    </div>
+  </div>
+
+  <!-- 分享知识库：生成一串只读分享码，发给同事。
+       码放在只读输入框里并自动全选，用户按 Ctrl+C 就能拷走；
+       旁边再放一颗「复制」，免得有人不知道要选中。 -->
+  <div id="share-kb-dialog" class="dialog-mask" hidden>
+    <div class="dialog-card">
+      <h2 data-i18n="main.shareTitle">分享知识库</h2>
+      <div class="share-role">
+        <span class="share-role-label" data-i18n="main.shareRoleLabel">凭码加入的人</span>
+        <div class="share-role-opts" role="radiogroup" aria-label="凭码加入的权限"
+             data-i18n-aria-label="main.shareRoleGroup">
+          <button id="share-role-read" class="share-role-opt active" type="button" role="radio"
+                  aria-checked="true" data-role="read" data-i18n="main.shareRoleRead">只读</button>
+          <button id="share-role-write" class="share-role-opt" type="button" role="radio"
+                  aria-checked="false" data-role="write" data-i18n="main.shareRoleWrite">可编辑</button>
+        </div>
+      </div>
+      <input id="share-kb-code" type="text" readonly autocomplete="off" spellcheck="false">
+      <div class="dialog-actions">
+        <button id="share-kb-copy" type="button" data-i18n="main.shareCopy">复制</button>
+        <button id="share-kb-close" type="button" data-i18n="main.shareClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成员与权限：共享库右上角那颗按钮打开它。
+       主人视角：分享码、凭码档位、成员名单（逐人改档 / 请出去）、撤销分享；
+       被分享的人只有「我这一档」和「退出」——成员名单是主人家的东西。 -->
+  <div id="kb-members-dialog" class="dialog-mask" hidden>
+    <div class="dialog-card">
+      <h2 id="kbm-title">成员与权限</h2>
+      <p id="kbm-sub" class="dialog-sub"></p>
+
+      <div id="kbm-owner-tools" class="kbm-tools" hidden>
+        <div class="share-role">
+          <span class="share-role-label" data-i18n="main.shareRoleLabel">凭码加入的人</span>
+          <div class="share-role-opts" role="radiogroup" aria-label="凭码加入的权限"
+               data-i18n-aria-label="main.shareRoleGroup">
+            <button id="kbm-role-read" class="share-role-opt active" type="button" role="radio"
+                    aria-checked="true" data-role="read" data-i18n="main.shareRoleRead">只读</button>
+            <button id="kbm-role-write" class="share-role-opt" type="button" role="radio"
+                    aria-checked="false" data-role="write" data-i18n="main.shareRoleWrite">可编辑</button>
+          </div>
+        </div>
+        <div class="kbm-code-row">
+          <input id="kbm-code" type="text" readonly autocomplete="off" spellcheck="false">
+          <button id="kbm-copy" type="button" data-i18n="main.shareCopy">复制</button>
+        </div>
+      </div>
+
+      <p id="kbm-myrole" class="dialog-sub" hidden></p>
+      <ul id="kbm-list" class="kbm-list"></ul>
+      <p id="kbm-empty" class="main-sub" hidden></p>
+
+      <div class="dialog-actions">
+        <button id="kbm-leave" type="button" hidden data-i18n="main.leaveThis">退出这个库</button>
+        <button id="kbm-revoke" type="button" hidden data-i18n="main.revokeShare">撤销分享</button>
+        <button id="kbm-close" type="button" data-i18n="main.shareClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 顶部的轻提示：连接状态、错误。 -->
+  <div id="toast" hidden></div>
+
+  <!-- 文件面板的右键菜单。内容按点击位置现填。 -->
+  <div id="context-menu" hidden></div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

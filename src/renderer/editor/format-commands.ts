@@ -7,6 +7,7 @@
 // 好处是可预测、可撤销，而且**只动用户选中的那段字节**，其余部分不受影响。
 
 import type { EditorView } from '@codemirror/view'
+import { readClipboardText } from '../platform'
 
 export type FormatCommandId =
   | 'bold'
@@ -158,7 +159,10 @@ export function runFormatCommand(view: EditorView, id: FormatCommandId): void {
         return
       }
     }
-    void window.electronAPI.readClipboardText().then((text) => {
+    void readClipboardText().then((text) => {
+      // 网页版可能读不到剪贴板（没有权限或不在安全上下文）。读不到就不做，
+      // 别拿空串去当成一个「不是链接」的地址。
+      if (text === null) return
       const url = text.trim()
       if (!/^https?:\/\/\S+$/i.test(url)) return
       wrapLink(view, url)

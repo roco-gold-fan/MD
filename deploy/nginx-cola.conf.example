@@ -1,0 +1,40 @@
+# 明应开物的 nginx 入口示例。
+#
+# 用法：把本文件放到 /etc/nginx/conf.d/ 或 sites-available/，把 server_name、
+# 证书路径替换成真实值，先 `sudo nginx -t` 测过再 `sudo systemctl reload nginx`。
+# 现有大梦（80/8091/8092 → 5000）的配置一个字都不用改。
+
+# WebSocket 升级映射：在 nginx 的 http 块里加一次（若已有可跳过）。
+# map $http_upgrade $connection_upgrade {
+#     default upgrade;
+#     ''      close;
+# }
+
+server {
+    listen 443 ssl http2;
+    server_name cola.example.com;
+
+    ssl_certificate     /etc/nginx/ssl/cola.example.com.pem;
+    ssl_certificate_key /etc/nginx/ssl/cola.example.com.key;
+
+    # 上传 HTML 文件可能有体积，放宽一点。
+    client_max_body_size 20m;
+
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # 实时同步走 WebSocket，这两行不能少。
+        proxy_set_header Upgrade    $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+    }
+}
+
+# 可选：HTTP 跳 HTTPS。
+# server {
+#     listen 80;
+#     server_name cola.example.com;
+#     return 301 https://$host$request_uri;
+# }

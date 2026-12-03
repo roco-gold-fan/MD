@@ -22,7 +22,7 @@ function writeStartupTrace(): void {
   startupTraceWritten = true
   const trace = JSON.stringify({ platform: process.platform, electron: process.versions.electron, ...startupMarks })
   void appendFile(join(app.getPath('userData'), 'startup-trace.jsonl'), `${trace}\n`).catch(() => {})
-  console.info(`ColaMD startup trace: ${trace}`)
+  console.info(`明应开物 startup trace: ${trace}`)
 }
 
 
@@ -476,7 +476,7 @@ function createWindow(
 function updateTitle(win: BrowserWindow): void {
   const state = getState(win)
   const fileName = state.filePath ? basename(state.filePath) : 'Untitled'
-  win.setTitle(`${fileName} — ColaMD`)
+  win.setTitle(`${fileName} — 明应开物`)
 }
 
 function suggestFileName(win: BrowserWindow, content?: string): string | undefined {
@@ -1708,7 +1708,7 @@ function setAsDefaultApp(): void {
     if (error) {
       dialog.showMessageBox({
         type: 'error',
-        message: 'Failed to set ColaMD as the default app.',
+        message: 'Failed to set 明应开物 as the default app.',
         detail: stderr || error.message
       })
       return
@@ -1719,7 +1719,7 @@ function setAsDefaultApp(): void {
       dialog.showMessageBox({
         type: 'info',
         message: allOk
-          ? 'ColaMD is now the default app for Markdown and text files.'
+          ? '明应开物 is now the default app for Markdown and text files.'
           : 'Some file types could not be associated. System Settings may need manual adjustment.',
         detail: results.join('\n')
       })
@@ -1787,12 +1787,12 @@ function buildMenu(): void {
         sepia: '羊皮纸', notion: '简白', bear: '熊红', writer: '作家',
         solarizedDark: '夜航', nord: '极地', gruvbox: '暖木', dracula: '德古拉', midnight: '午夜',
         importTheme: '导入主题...', whatsNew: '新功能演示',
-        cheatsheet: 'Markdown 语法', about: '关于 ColaMD', checkForUpdates: '检查更新...', updateAvailable: '发现新版本', close: '关闭窗口',
+        cheatsheet: 'Markdown 语法', about: '关于明应开物', checkForUpdates: '检查更新...', updateAvailable: '发现新版本', close: '关闭窗口',
         undo: '撤销', redo: '重做', cut: '剪切', copy: '复制', paste: '粘贴', selectAll: '全选',
         actualSize: '恢复默认字号', zoomIn: '放大字号', zoomOut: '缩小字号', fullscreen: '切换全屏', playSlideshow: '放映幻灯片',
         fontSettings: '编辑器字体…',
         language: '界面语言', chinese: '中文', english: 'English',
-        hide: '隐藏 ColaMD', hideOthers: '隐藏其他应用', showAll: '显示全部', quit: '退出 ColaMD',
+        hide: '隐藏明应开物', hideOthers: '隐藏其他应用', showAll: '显示全部', quit: '退出明应开物',
         minimize: '最小化', zoom: '缩放', front: '前置全部窗口',
       }
     : {
@@ -1809,12 +1809,12 @@ function buildMenu(): void {
         sepia: 'Sepia', notion: 'Notion', bear: 'Bear', writer: 'Writer',
         solarizedDark: 'Solarized Dark', nord: 'Nord', gruvbox: 'Gruvbox', dracula: 'Dracula', midnight: 'Midnight',
         importTheme: 'Import Theme...', whatsNew: "What's New",
-        cheatsheet: 'Markdown Syntax', about: 'About ColaMD', checkForUpdates: 'Check for Updates...', updateAvailable: 'Update Available', close: 'Close Window',
+        cheatsheet: 'Markdown Syntax', about: 'About 明应开物', checkForUpdates: 'Check for Updates...', updateAvailable: 'Update Available', close: 'Close Window',
         undo: 'Undo', redo: 'Redo', cut: 'Cut', copy: 'Copy', paste: 'Paste', selectAll: 'Select All',
         actualSize: 'Reset Font Size', zoomIn: 'Larger Text', zoomOut: 'Smaller Text', fullscreen: 'Toggle Full Screen', playSlideshow: 'Play Slideshow',
         fontSettings: 'Editor Font…',
         language: 'Language', chinese: '中文', english: 'English',
-        hide: 'Hide ColaMD', hideOthers: 'Hide Others', showAll: 'Show All', quit: 'Quit ColaMD',
+        hide: 'Hide 明应开物', hideOthers: 'Hide Others', showAll: 'Show All', quit: 'Quit 明应开物',
         minimize: 'Minimize', zoom: 'Zoom', front: 'Bring All to Front',
       }
 
@@ -1857,7 +1857,7 @@ function buildMenu(): void {
 
   const template: Electron.MenuItemConstructorOptions[] = [
     ...(isMac ? [{
-      label: 'ColaMD',
+      label: '明应开物',
       submenu: [
         { label: labels.about, role: 'about' as const },
         { type: 'separator' as const },
@@ -2237,7 +2237,7 @@ function setupAutoUpdater(): void {
     void showUpdateMessage({
       type: 'info',
       buttons: [chinese ? '好' : 'OK'],
-      message: chinese ? 'ColaMD 已是最新版本' : 'ColaMD is up to date',
+      message: chinese ? '明应开物 已是最新版本' : '明应开物 is up to date',
       detail: chinese ? `当前版本：v${app.getVersion()}` : `Current version: v${app.getVersion()}`
     })
   })

@@ -30,6 +30,7 @@ import { scanMath, excludedRanges, frontmatterRange, type Excluded } from './mat
 import { renderMermaid, attachDiagramZoom, detachDiagramZoom, isDiagramZoomed } from './mermaid-bridge'
 import { sanitizeHTML, cleanStyle } from './html-sanitize'
 import { footnoteDefinitions, footnoteNumbers, FOOTNOTE_REF_RE } from './footnotes'
+import { anchorDefinitions, ANCHOR_DEF_RE } from './block-anchor'
 import { isChinese } from '../ui-language'
 
 /** 给区间加样式类，不隐藏任何字符。 */
@@ -864,6 +865,57 @@ function collectLinks(state: EditorState, ranges: DecorationRange[], front: Rang
   })
 }
 
+// ─── 段落锚点 ────────────────────────────────────────────────────────────────
+//
+// `{#id}` 是锚点的定义，挂在段落末尾。渲染上把它藏起来，只在光标落到那一行时露出来。
+//
+// 为什么藏而不压淡（2026-11-05）：标记是给机器看的，不是给读者看的正文。
+// 压淡只是让它不抢眼，字还在那儿，读起来仍是一段夹着 `{#id}` 的怪句子。
+//
+// 为什么用 CSS 藏而不是 `hide()`（换成空 widget）：导出是从**渲染后的 DOM** 读的
+// （`documentHTMLFrom`，见 clean-html.ts），`hide()` 会把那段节点换掉，
+// 导出的 HTML 里就没有 `<a id="…">` 了，链接跳不过去。
+// 所以节点必须留在 DOM 里，只是看不见：`cm-md-anchor` 由 CSS 藏起来，
+// 导出路径照旧认这个类，把它转成真正的行内锚点。
+//
+// 光标行为什么露出来：用户要改锚点的名字（`createAnchorAt` 认的是行尾那个标记）。
+// 藏得死死的就找不着它在哪儿了。露出来时用 `cm-md-anchor-active`，
+// 这个类只管显示，`cm-md-anchor` 照留，导出的行为一点不变。
+//
+// 引用它的链接不用这里管——`[文字](#id)` 是普通 markdown 链接，
+// collectLinks 已经给它挂上 data-href 了。
+
+function collectAnchors(state: EditorState, ranges: DecorationRange[], front: Range | null): void {
+  const text = state.doc.toString()
+  const definitions = anchorDefinitions(text)
+  if (definitions.size === 0) return
+
+  const lines = text.split('\n')
+  let offset = 0
+  for (const raw of lines) {
+    const match = ANCHOR_DEF_RE.exec(raw)
+    if (match) {
+      const from = offset + match.index
+      const to = from + match[0].length
+      if (!front || !inRange(front, from)) {
+        // 光标在这一行时露出来。判据是**行**，不是标记本身那一小段：
+        // 改名（createAnchorAt）认的是行尾那个标记，光标在段落里别处时
+        // 也得看得见它，否则用户不知道自己能改。
+        const selection = state.selection.main
+        const lineFrom = offset
+        const lineTo = offset + raw.length
+        const active = selection.to >= lineFrom && selection.from <= lineTo
+        ranges.push({
+          from,
+          to,
+          deco: MARK({ class: active ? 'cm-md-anchor cm-md-anchor-active' : 'cm-md-anchor' })
+        })
+      }
+    }
+    offset += raw.length + 1
+  }
+}
+
 // ─── 脚注 ────────────────────────────────────────────────────────────────────
 //
 // 引用画成上标数字，定义行压淡。悬停预览的卡片在 editor.ts 里（那是交互，不是装饰）。
@@ -1281,6 +1333,7 @@ function buildDecorations(state: EditorState, flash: { from: number; to: number 
 
   collectBlocks(state, ranges, front)
   collectLinks(state, ranges, front)
+  collectAnchors(state, ranges, front)
   collectFootnotes(state, ranges, front)
   collectHTML(state, ranges, front)
   collectImages(state, ranges, front)

@@ -2,11 +2,22 @@ import { StateEffect, StateField, type EditorState } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
 import { livePreviewField } from './live-preview'
 
-/** 这个位置所在的行是不是代码块。复用 live-preview 已经给行加上的 `cm-md-codeblock`，不另起一套。 */
+/**
+ * 这个位置所在的行是不是代码块。复用 live-preview 已经给行加上的 `cm-md-codeblock`，不另起一套。
+ *
+ * 装饰层可能根本不在状态里：JSON、HTML 这些格式走源码模式，markdown 的装饰层整个被撤掉了
+ * （见 core.ts 的 setDocument）。这时 `state.field(livePreviewField)` 会抛
+ * 「Field is not present in this state」——那个异常会把整个换文件流程打断，
+ * 用户看到的是「点开了但没反应」。
+ *
+ * 所以这里必须用 `require = false`：字段不在就是「没有装饰层」，也就没有代码块。
+ */
 function inCodeBlock(state: EditorState, pos: number): boolean {
   const line = state.doc.lineAt(pos)
+  const decorations = state.field(livePreviewField, false)
+  if (!decorations) return false
   let code = false
-  state.field(livePreviewField).between(line.from, line.from, (_from, _to, decoration) => {
+  decorations.between(line.from, line.from, (_from, _to, decoration) => {
     if (decoration.spec.class?.split(' ').includes('cm-md-codeblock')) code = true
   })
   return code

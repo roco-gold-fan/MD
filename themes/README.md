@@ -1,6 +1,6 @@
-# ColaMD Themes
+# 明应开物 Themes
 
-ColaMD ships with 12 built-in themes. Every theme below is available as a standalone `.css` file — download it and place it in `~/.colamd/themes/`, or use **Theme > Import Theme** in ColaMD to import directly.
+明应开物 ships with 12 built-in themes. Every theme below is available as a standalone `.css` file — download it and place it in `~/.colamd/themes/`, or use **Theme > Import Theme** in 明应开物 to import directly.
 
 See the [theme swatches](https://raw.githubusercontent.com/marswaveai/ColaMD/main/docs/images/theme-swatches.svg) for a visual preview.
 
@@ -28,7 +28,7 @@ See the [theme swatches](https://raw.githubusercontent.com/marswaveai/ColaMD/mai
 
 ## Creating Your Own Theme
 
-ColaMD custom themes are plain CSS files. Start from [template.css](template.css): it is a working theme with every variable and a few selectors commented, and the same check that guards the built-in themes runs over it, so it can not teach you a selector that does nothing.
+明应开物 custom themes are plain CSS files. Start from [template.css](template.css): it is a working theme with every variable and a few selectors commented, and the same check that guards the built-in themes runs over it, so it can not teach you a selector that does nothing.
 
 ### CSS Variables
 
@@ -95,5 +95,5 @@ least one computed style.
 ### Tips
 
 - Theme files should be self-contained (no external imports)
-- Omitted variables inherit ColaMD's Light defaults, so override only the tokens your theme needs
+- Omitted variables inherit 明应开物's Light defaults, so override only the tokens your theme needs
 - Name the file descriptively: `dark-ocean.css`, `solarized-light.css`, etc.

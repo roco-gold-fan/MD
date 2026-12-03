@@ -1,4 +1,4 @@
-# ColaMD
+# 明应开物
 
 ## 产品定位
 
@@ -14,7 +14,7 @@ HTML 难改——结构、样式、内容全混在一起，人改麻烦，Agent 
 
 - **内容层**：`.md` 文件，字段固定，人和 Agent 都能轻松编辑
 - **模板层**：各种 HTML 模板（PPT、游戏化界面、博客、简历、产品落地页……）
-- **ColaMD**：连接两者的工具，也是这个生态的入口
+- **明应开物**：连接两者的工具，也是这个生态的入口
 
 一份 markdown，多种渲染形态。未来第三方可以基于同一份 markdown 做自己的模板。
 
@@ -31,7 +31,7 @@ Markdown 不只是文档，而是**结构化内容的数据源**。
 
 ### 如非必要，勿增实体
 
-这是 ColaMD 的第一原则。每增加一个 UI 元素、一个功能、一行代码，都要问：这是绝对必要的吗？默认答案是否。
+这是明应开物的第一原则。每增加一个 UI 元素、一个功能、一行代码，都要问：这是绝对必要的吗？默认答案是否。
 
 - 不要工具栏（用户会用快捷键和 Markdown 语法）
 - 不要常驻侧边栏（打开文件时显示所在目录；无文件时默认显示文稿目录，可 ⌘\ 隐藏）
@@ -126,5 +126,7 @@ src/
   - `npm run verify:themes`：主题 CSS 的每条规则都要命中真实元素并改变计算样式
   - `npm run check:theme-colors`：12 套内置主题与独立主题文件的变量契约
   - `npm run verify:links`、`npm run verify:image-export`、`npm run verify:export-pdf`：链接跳转与两种导出的真机验证
+  - `npm run verify:server`：网页版服务端回归（接口、鉴权、回收站），先起 `npm run server:start`
+  - `npm run verify:webapp`：网页版界面回归，用 headless 浏览器点真按钮（先起 `npm run server:start`，默认端口 8787）
   - 四份类型检查：`npx tsc -p tsconfig.main.json --noEmit`，`preload` / `renderer` / `web` 同理
 - 已知缺口（2026-10-06）：块级渲染块（表格 / 图片 / 公式）的「点一下把光标放进源码」只断言了「排版不被翻成源码」，没断言光标真的落进那块源码里。要补就得读文档源码找落点（比如表格那行结尾必须变成 `|Z`），不能只断言「文档变了」。mermaid 没进这一批：它在 `verify:features` 的夹具里走到这一步就查不到了（等 15 秒也不回来），单独开窗实测导出前后都正常，是测试自身的问题，未查明。同一批还欠：`verify:image-export` 的 long/mobile 两档、`verify:export-pdf` 从未跑通。

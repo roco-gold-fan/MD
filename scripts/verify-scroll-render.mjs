@@ -13,9 +13,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { assertBuildFresh } from './build-freshness.mjs'
-import { stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
-
-const APP = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
+import { APP_ROOT as APP, electronBinary, stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
 assertBuildFresh()
 const { dir: WORK, udd } = verifyWorkdir('scroll-render')
 
@@ -41,7 +39,13 @@ function connect(url) {
       send(method, params = {}) {
         return new Promise((res, rej) => {
           const msgId = ++id
-          pending.set(msgId, { res, rej })
+          // 每个请求都要有截止时间：调试目标不回应时，请求会永远挂着，
+          // 脚本就此静默卡住（看不出是失败还是在等）。超时要报错，别装作没事。
+          const timer = setTimeout(() => {
+            pending.delete(msgId)
+            rej(new Error(`CDP 请求超时：${method}`))
+          }, 30000)
+          pending.set(msgId, { res: (v) => { clearTimeout(timer); res(v) }, rej: (e) => { clearTimeout(timer); rej(e) } })
           ws.send(JSON.stringify({ id: msgId, method, params }))
         })
       },
@@ -54,6 +58,11 @@ function connect(url) {
         pending.delete(msg.id)
         msg.error ? rej(new Error(JSON.stringify(msg.error))) : res(msg.result)
       }
+    })
+    // 窗口被杀掉时 socket 会自己关：这时候必须有动静，否则挂着的请求永远不 settle。
+    ws.addEventListener('close', () => {
+      for (const [, p] of pending) p.rej(new Error('调试目标已关闭（窗口被杀了？）'))
+      pending.clear()
     })
     ws.addEventListener('error', () => reject(new Error(`连接不上 ${url}`)))
   })
@@ -104,14 +113,15 @@ async function main() {
   writeFileSync(source, fixture(), 'utf8')
 
   const port = 9960 + Math.floor(Math.random() * 30)
-  const child = spawn('npx', ['electron', 'scripts/offscreen-window.cjs', source, `--user-data-dir=${udd}`,
+  const child = spawn(electronBinary(), ['scripts/offscreen-window.cjs', source, `--user-data-dir=${udd}`,
     `--remote-debugging-port=${port}`
   ], { cwd: APP, stdio: 'ignore', detached: true })
 
   let failures = 0
+  let renderer = null
   try {
     const page = await waitTarget(port, (t) => t.type === 'page' && /index\.html/.test(t.url))
-    const renderer = await connect(page.webSocketDebuggerUrl)
+    renderer = await connect(page.webSocketDebuggerUrl)
     await renderer.send('Emulation.setFocusEmulationEnabled', { enabled: true })
     for (let i = 0; i < 80; i++) {
       const lines = await evaluate(renderer, `document.querySelectorAll('#editor .cm-line').length`)
@@ -139,7 +149,11 @@ async function main() {
         `等了 ${waited}ms，首行「${state.first}」`)
     }
   } finally {
+    // 调试 socket 与子进程都要收掉，不然事件循环不空，脚本跑完了也不退出
+    // （2026-10-26 在 Windows 上撞到：断言全过，进程却一直挂着）。
+    renderer?.close()
     stopVerifyApp(udd)
+    if (child.exitCode === null) child.kill()
     await sleep(300)
     rmSync(WORK, { recursive: true, force: true })
   }

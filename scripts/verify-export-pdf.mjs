@@ -13,9 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { assertBuildFresh } from './build-freshness.mjs'
-import { stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
-
-const APP = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
+import { APP_ROOT as APP, electronBinary, stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
 assertBuildFresh()
 const { dir: WORK, udd } = verifyWorkdir('export-pdf')
 
@@ -100,17 +98,19 @@ async function main() {
 
   const port = 9900 + Math.floor(Math.random() * 60)
   const inspect = port + 1000
-  const child = spawn('npx', ['electron', 'scripts/offscreen-window.cjs', source, `--user-data-dir=${udd}`,
+  const child = spawn(electronBinary(), ['scripts/offscreen-window.cjs', source, `--user-data-dir=${udd}`,
     '--force-color-profile=srgb',
     `--remote-debugging-port=${port}`, `--inspect=${inspect}`
   ], { cwd: APP, stdio: 'ignore', detached: true })
 
+  let renderer = null
+  let main = null
   try {
     const page = await waitTarget(port, (t) => t.type === 'page' && /index\.html/.test(t.url))
     const mainTarget = await waitTarget(inspect, (t) => t.type === 'node')
-    const renderer = await connect(page.webSocketDebuggerUrl)
+    renderer = await connect(page.webSocketDebuggerUrl)
     await renderer.send('Emulation.setFocusEmulationEnabled', { enabled: true })
-    const main = await connect(mainTarget.webSocketDebuggerUrl)
+    main = await connect(mainTarget.webSocketDebuggerUrl)
 
     // 测试不许占用屏幕：连上就藏好，并且别让导出流程把窗口叫回来
     await evaluate(main, `(() => {
@@ -162,7 +162,11 @@ async function main() {
     }
     console.log(`✓ ${ROWS} 行的文档导出成 ${count} 页，整篇都在纸上`)
   } finally {
+    // 调试 socket 与子进程都要收掉，不然事件循环不空，脚本跑完了也不退出
+    renderer?.close()
+    main?.close()
     stopVerifyApp(udd)
+    if (child.exitCode === null) child.kill()
     await sleep(300)
   }
 }

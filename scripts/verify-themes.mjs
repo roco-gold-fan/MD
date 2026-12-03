@@ -20,9 +20,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { assertBuildFresh } from './build-freshness.mjs'
-import { stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
-
-const APP = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
+import { APP_ROOT as APP, electronBinary, stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
 assertBuildFresh()
 const { dir: WORK, udd } = verifyWorkdir('themes')
 const THEMES = join(APP, 'themes')
@@ -254,16 +252,17 @@ async function main() {
   const contents = new Map(files.map((f) => [f, readFileSync(join(THEMES, f), 'utf8')]))
 
   const port = 9990 + Math.floor(Math.random() * 30)
-  const child = spawn('npx', ['electron', 'scripts/offscreen-window.cjs', source, `--user-data-dir=${udd}`,
+  const child = spawn(electronBinary(), ['scripts/offscreen-window.cjs', source, `--user-data-dir=${udd}`,
     `--remote-debugging-port=${port}`
   ], { cwd: APP, stdio: 'ignore', detached: true })
 
   let failures = 0
   const fail = (message) => { failures++; console.log(`  ✗ ${message}`) }
+  let renderer = null
 
   try {
     const page = await waitTarget(port, (t) => t.type === 'page' && /index\.html/.test(t.url))
-    const renderer = await connect(page.webSocketDebuggerUrl)
+    renderer = await connect(page.webSocketDebuggerUrl)
     // CodeMirror 只为视口内的行建 DOM。夹具比一屏长，视口不够高的话下半段根本不渲染。
     await renderer.send('Emulation.setDeviceMetricsOverride', {
       width: 1200, height: 2600, deviceScaleFactor: 1, mobile: false
@@ -317,7 +316,10 @@ async function main() {
       else console.log(`  ✓ theme-${theme}：${info.rules} 条规则全部命中`)
     }
   } finally {
+    // 调试 socket 与子进程都要收掉，不然事件循环不空，脚本跑完了也不退出
+    renderer?.close()
     stopVerifyApp(udd)
+    if (child.exitCode === null) child.kill()
   }
 
   console.log(failures === 0 ? '\n主题验收通过 ✓' : `\n主题验收失败：${failures} 项`)

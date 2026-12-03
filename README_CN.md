@@ -6,11 +6,11 @@
 
 **Language / 语言:** **[English](README.md)** **·** **[中文](README_CN.md)** · [官网](https://colamd.com/)
 
-ColaMD 是一款开源、免费、优雅的 Markdown 编辑器，用于写作、记录和文档。它为「只想好好写字」的人而做：没有工具栏、没有状态栏、不需要任何配置；你的文字和文件列表就是全部，标签栏只在你开第二个文档时才出现。
+明应开物 是一款开源、免费、优雅的 Markdown 编辑器，用于写作、记录和文档。它为「只想好好写字」的人而做：没有工具栏、没有状态栏、不需要任何配置；你的文字和文件列表就是全部，标签栏只在你开第二个文档时才出现。
 
 它支持所见即所得、12 个内置主题、富文本复制、智能换行、查找替换、文档大纲、PDF / HTML / Word 导出，并支持 macOS、Windows 和 Linux。
 
-无论是什么在写这个文件（Claude Code、Codex 这类 AI Agent，一个脚本，或另一个编辑器），ColaMD 都会立刻显示最新内容，不用重开文件，也不用手动刷新。
+无论是什么在写这个文件（Claude Code、Codex 这类 AI Agent，一个脚本，或另一个编辑器），明应开物 都会立刻显示最新内容，不用重开文件，也不用手动刷新。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![GitHub release](https://img.shields.io/github/release/marswaveai/colamd.svg)](https://github.com/marswaveai/colamd/releases)
@@ -22,8 +22,8 @@ ColaMD 是一款开源、免费、优雅的 Markdown 编辑器，用于写作、
 ## 截图
 
 <p align="center">
-  <img src="docs/images/tasks-zh.png" alt="ColaMD 打开的待办列表演示文档" width="49%">
-  <img src="docs/images/rendering-zh.png" alt="ColaMD 渲染的表格与行内代码" width="49%">
+  <img src="docs/images/tasks-zh.png" alt="明应开物 打开的待办列表演示文档" width="49%">
+  <img src="docs/images/rendering-zh.png" alt="明应开物 渲染的表格与行内代码" width="49%">
 </p>
 
 <p align="center"><em>交互式待办列表，以及边写边渲染的标题、链接、表格与行内代码。</em></p>
@@ -33,7 +33,7 @@ ColaMD 是一款开源、免费、优雅的 Markdown 编辑器，用于写作、
 12 个内置主题，6 浅 6 深，灵感来自 Bear、Notion、iA Writer、Kindle、Solarized、Nord、Gruvbox 和 Dracula。每一个主题都是一份独立的 CSS 文件，放在 [`themes/`](themes/)，附带[自己写主题的说明](themes/README.md)和一份带注释的[模板](themes/template.css)。
 
 <p align="center">
-  <img src="docs/images/theme-swatches.svg" alt="ColaMD 主题" width="92%">
+  <img src="docs/images/theme-swatches.svg" alt="明应开物 主题" width="92%">
 </p>
 
 ## 功能
@@ -85,7 +85,7 @@ ColaMD 是一款开源、免费、优雅的 Markdown 编辑器，用于写作、
 
 ## 与现有 Markdown 工作流配合
 
-ColaMD 不要求你改变现有习惯，也适合与 Obsidian、Typora、VS Code 等 Markdown 软件配合使用。它们共享同一套 `.md` 文件，你可以用不同工具完成不同任务。
+明应开物 不要求你改变现有习惯，也适合与 Obsidian、Typora、VS Code 等 Markdown 软件配合使用。它们共享同一套 `.md` 文件，你可以用不同工具完成不同任务。
 
 ## 下载
 
@@ -99,7 +99,7 @@ ColaMD 不要求你改变现有习惯，也适合与 Obsidian、Typora、VS Code
 
 ## 路线图
 
-ColaMD 会继续把「免费、优雅、专注」这件事做好：
+明应开物 会继续把「免费、优雅、专注」这件事做好：
 
 * v1.1: 实时文件热更新、文件关联、拖拽打开、主题系统
 
@@ -171,4 +171,4 @@ ColaMD 会继续把「免费、优雅、专注」这件事做好：
 
 ***
 
-ColaMD 由 [Cola.app](https://cola.app) 开发，作者 [orange2ai](https://github.com/orange2ai)。欢迎提交 Issue、想法和 Pull Request。
+明应开物 由 [Cola.app](https://cola.app) 开发，作者 [orange2ai](https://github.com/orange2ai)。欢迎提交 Issue、想法和 Pull Request。

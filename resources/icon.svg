@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- ColaMD 图标源文件：resources/icon.png、icon.icns 与 resources/icons/ 下的位图都由它导出。 -->
+  <!-- 明应开物 图标源文件：resources/icon.png、icon.icns 与 resources/icons/ 下的位图都由它导出。 -->
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="0.8" y2="1">
       <stop offset="0" stop-color="#fbf8f3"/>
@@ -41,7 +41,7 @@
     <path d="M106 710H918"/>
   </g>
 
-  <!-- The Cola mark is intentionally a square for stronger Dock-size recognition. -->
+  <!-- The mark is intentionally a square for stronger Dock-size recognition. -->
   <rect x="218" y="218" width="588" height="588" rx="82" fill="url(#cola)" filter="url(#cardShadow)"/>
   <path d="M160 512C270 420 382 420 512 512C642 604 754 604 864 512" fill="none" stroke="url(#wave)" stroke-width="28" stroke-linecap="round" clip-path="url(#cardClip)"/>
 </svg>

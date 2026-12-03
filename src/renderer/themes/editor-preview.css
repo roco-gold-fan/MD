@@ -404,6 +404,31 @@
   color: var(--text-muted);
 }
 
+/* ======= 段落锚点 ======= */
+
+/*
+ * `{#要点}` 是锚点的定义，挂在段落末尾。它是给机器看的标记，不是正文，
+ * 所以渲染时藏起来（2026-11-05）：压淡只是不抢眼，字还在那儿，
+ * 读起来仍是一段夹着 `{#id}` 的怪句子。
+ *
+ * 藏的方式是 display:none 而不是把它从 DOM 里换掉：导出是从渲染后的
+ * DOM 读的，节点没了，导出的 HTML 里就没有 `<a id="…">`，链接跳不过去。
+ *
+ * 光标落在这个标记上时它露出来（`cm-md-anchor-active`），
+ * 用户要改锚点的名字时找得到它在哪儿。
+ */
+.cm-content .cm-md-anchor {
+  display: none;
+}
+
+/* 光标落在标记上：露出来，但仍然压淡，免得看着像正文的一部分。 */
+.cm-content .cm-md-anchor-active {
+  display: inline;
+  color: var(--text-muted);
+  font-size: 0.85em;
+  opacity: 0.75;
+}
+
 /* ======= HTML ======= */
 
 /*

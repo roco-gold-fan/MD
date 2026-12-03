@@ -1,0 +1,3592 @@
+/* 缃戦〉鐗堝澹宠嚜宸辩殑鏍峰紡銆?   涓婚銆佺紪杈戝櫒銆侀潰鏉跨殑鏍峰紡鍏ㄩ儴鏉ヨ嚜 src/renderer/themes/锛岃繖閲屽彧琛ヤ笁鏍蜂笢瑗匡細
+   鐧诲綍椤点€佸啿绐佸脊绐椼€侀《閮ㄧ殑鎻愮ず鏉♀€斺€斿畠浠槸妗岄潰绔病鏈夌殑銆?*/
+
+/* 鈹€鈹€鈹€ 鐧诲綍椤?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+#auth-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-color);
+  z-index: 100;
+}
+
+#auth-screen[hidden] {
+  display: none;
+}
+
+#auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(360px, calc(100% - 48px));
+  padding: 32px 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-color);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
+}
+
+#auth-form h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+#auth-subtitle {
+  margin-top: -8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+#auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+#auth-form label[hidden] {
+  display: none;
+}
+
+#auth-form input {
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+#auth-form input:focus {
+  outline: none;
+  border-color: var(--link-color);
+}
+
+#auth-error {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #d33 12%, transparent);
+  color: var(--text-color);
+  font-size: 12.5px;
+}
+
+#auth-error[hidden] {
+  display: none;
+}
+
+#auth-submit {
+  padding: 9px 12px;
+  border: none;
+  border-radius: 6px;
+  background: var(--link-color);
+  color: var(--bg-color);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#auth-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+#auth-toggle {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+#auth-toggle:hover {
+  color: var(--text-color);
+}
+
+/* 鐧诲綍椤靛彸涓婅閭ｉ璇█鎸夐挳銆傞《鏍忛偅棰楀湪 #app 閲岋紝鐧诲綍鍓嶇湅涓嶈锛?   鎵€浠ヨ繖閲屽崟鐙粰涓€涓€傛牱寮忚窡椤舵爮閭ｉ涓€鑷达紝鍙槸涓嶅甫鎻愮ず鏉°€?*/
+.lang-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lang-toggle:hover {
+  color: var(--text-color);
+  background: var(--chrome-bg-hover);
+}
+
+.lang-toggle .lang-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+}
+
+#lang-btn-auth {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+/* 鈹€鈹€鈹€ 鍐茬獊寮圭獥 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+#conflict-dialog {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 200;
+}
+
+#conflict-dialog[hidden] {
+  display: none;
+}
+
+.dialog-card {
+  position: relative;
+  width: min(440px, calc(100% - 48px));
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-color);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+}
+
+.dialog-card h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* 寮圭獥閬僵銆傚垎浜枃妗ｃ€佹墜鍔ㄥ鍒惰繖浜涘脊绐楅兘鏄幇鎷间竴涓?.dialog-mask 鎸傚埌 body 涓婏紝
+   涔嬪墠鍙粰 #conflict-dialog 鍐欎簡瀹氫綅锛屽埆鐨勫脊绐楀氨鏁ｅ湪椤甸潰搴曢儴鈥斺€旇ˉ涓€浠介€氱敤鐨勩€?*/
+/* hidden 灞炴€у緱鍘嬪緱浣忎笅闈㈢殑 display:flex锛屽惁鍒欐敹璧峰悗閬僵杩樼暀鍦ㄥ睆骞曚笂銆?*/
+.dialog-mask[hidden] {
+  display: none;
+}
+
+.dialog-mask {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 220;
+}
+
+.dialog-card > label,
+.dialog-card > .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.dialog-card > label > span,
+.dialog-card > .form-field > span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.dialog-card input,
+.dialog-card select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.dialog-card p {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dialog-actions button {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dialog-actions button:hover {
+  background: var(--chrome-bg);
+}
+
+.dialog-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog-close:hover {
+  background: var(--chrome-bg);
+  color: var(--text-color);
+}
+
+/* 鈹€鈹€鈹€ 鎷栨嫿涓婁紶鎻愮ず閬僵 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+#drop-overlay {
+  position: fixed;
+  inset: 12px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--link-color);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--link-color) 10%, transparent);
+  color: var(--link-color);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+#drop-overlay[hidden] {
+  display: none;
+}
+
+/* 鈹€鈹€鈹€ 灏忕數鑴戯紙浜у搧鑷甫鐨?AI锛?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+/*
+  灏忕數鑴戦拤鍦ㄦ鏂囧彸涓嬭銆? *
+  瀹冩槸缁濆瀹氫綅鐨勶紝涓嶈繘鏂囨。娴佲€斺€旀鏂囦笉鍥犳鎸竴鍍忕礌銆?  瀹夸富鏄?#editor-body锛堟鏂囧尯锛夛紝涓嶆槸 #editor-region锛氬悗鑰呭惈搴曢儴鐘舵€佹潯锛?  閽夊湪瀹冧笂闈細鍘嬩綇鐘舵€佹潯鍙崇銆? */
+#pet {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  z-index: 40;
+  width: 56px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  /* 鍍忕礌鐢昏閿愬埄锛氭斁澶ф椂涓嶈兘鐢ㄦ彃鍊硷紝鍚﹀垯杈圭紭绯婃帀銆?*/
+  image-rendering: pixelated;
+  transition: transform 120ms ease-out;
+  /* 榛樿鐣ュ井閫忔槑锛氫笉涓诲姩鍚稿紩娉ㄦ剰鍔涖€傜敤鎴锋兂瑕佸畠鏃跺啀鐐广€?*/
+  opacity: 0.85;
+}
+
+#pet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+#pet:hover {
+  opacity: 1;
+}
+
+/* 鐐瑰嚮鏃剁殑鍞竴鍙嶉锛氳交寰缉涓€涓嬨€?   涓嶅仛娴姩鍔ㄧ敾鈥斺€旀鏂囧尯鏈夋粴鍔紝娴姩鐨勫厓绱犲共鎵伴槄璇汇€?*/
+#pet:active {
+  transform: scale(0.94);
+}
+
+#pet.pet-dragging {
+  transform: scale(1.04);
+  opacity: 1;
+}
+
+/* 鈹€鈹€鈹€ 灏忕數鑴戠殑闈㈡澘 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+.pet-panel-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  background: transparent;
+  pointer-events: none;
+}
+
+.pet-panel {
+  position: absolute;
+  right: 18px;
+  /* 闈㈡澘鍦ㄥ皬鐢佃剳**涓婃柟**锛屼笅娌跨暀鍑?86px锛氬皬鐢佃剳鏈?72px 楂橈紝
+     闈㈡澘姝ｅソ鍘嬪湪瀹冧笂闈㈠氨鍙墿涓€瑙掞紝鐪嬩笉鍑洪偅鏄皝鍦ㄨ璇濄€?*/
+  bottom: 100px;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100% - 36px));
+  max-height: calc(100vh - 140px);
+  border: 1px solid var(--shell-line);
+  border-radius: 12px;
+  background: var(--bg-color);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.22);
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.pet-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--shell-line);
+}
+
+.pet-panel-avatar {
+  width: 28px;
+  height: 36px;
+  image-rendering: pixelated;
+}
+
+.pet-panel-title {
+  flex: 1 1 auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+/* 璁剧疆涓庡叧闂細閮芥槸鍥炬爣鎸夐挳锛岃鏍艰窡澶栧３閲岀殑涓€鑷淬€?*/
+.pet-panel-settings,
+.pet-panel-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.pet-panel-settings:hover,
+.pet-panel-close:hover {
+  background: var(--chrome-bg);
+  color: var(--text-color);
+}
+
+.pet-panel-close {
+  font-size: 17px;
+  line-height: 1;
+}
+
+.pet-panel-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* 鏄庝粩澶у皬妗ｄ綅锛氳窡棰勮鍚屼竴濂楄兌鍥婃牱寮忥紝閫変腑閭ｆ牸瀹炲績銆?*/
+.pet-size-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pet-size-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.pet-size-opts {
+  display: flex;
+  gap: 6px;
+}
+
+.pet-size-opts button {
+  padding: 4px 11px;
+  border: 1px solid var(--shell-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pet-size-opts button:hover {
+  background: var(--chrome-bg);
+  color: var(--text-color);
+}
+
+.pet-size-opts button.active {
+  background: var(--link-color);
+  border-color: var(--link-color);
+  color: var(--bg-color);
+}
+
+/* 棰勮鎸夐挳锛氫綆璋冪殑鑳跺泭锛屼笉璺熸鏂囨姠娉ㄦ剰鍔涖€?*/
+.pet-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pet-preset {
+  padding: 4px 11px;
+  border: 1px solid var(--shell-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pet-preset:hover {
+  background: var(--chrome-bg);
+  color: var(--text-color);
+}
+
+.pet-custom-row {
+  display: flex;
+  gap: 6px;
+}
+
+.pet-custom-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.pet-custom-row button {
+  flex: none;
+  padding: 6px 14px;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pet-custom-row button:hover:not(:disabled) {
+  background: var(--chrome-bg);
+}
+
+.pet-custom-row button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* 鍘熸枃涓庣粨鏋滐細閮界暀鐧芥帓鐗堬紝涓嶆姌琛岀殑璇?Markdown 婧愮爜閲岀殑闀胯浼氭尋鐖嗗鍣ㄣ€?*/
+.pet-source,
+.pet-result {
+  padding: 9px 11px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-y: auto;
+}
+
+.pet-source {
+  max-height: 110px;
+  color: var(--text-muted);
+}
+
+/* 娌℃湁閫夊尯鏃朵笉鏄敊璇紝鏄€岃繕娌￠€夈€嶃€?*/
+.pet-source.is-empty {
+  font-style: italic;
+}
+
+.pet-result {
+  max-height: 220px;
+}
+
+.pet-panel-mask [role='alert'] {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.pet-panel-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+  padding: 10px 12px;
+  border-top: 1px solid var(--shell-line);
+}
+
+.pet-panel-foot button {
+  padding: 6px 14px;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pet-panel-foot button:hover {
+  background: var(--chrome-bg);
+}
+
+/* 鈹€鈹€鈹€ 椤堕儴鎻愮ず鏉?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+#toast {
+  position: fixed;
+  top: calc(var(--chrome-row-height) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-size: 12.5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  z-index: 150;
+  pointer-events: none;
+}
+
+#toast[hidden] {
+  display: none;
+}
+
+/* 鈹€鈹€鈹€ 鏂囦欢闈㈡澘鐨勬悳绱㈡ 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+/* 闈㈡澘澶撮儴锛氫笁涓?tab 鍗犳弧鏁磋銆?*/
+.file-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0 6px 0 0;
+}
+
+.file-panel-head .file-panel-tabs {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+/* 鏂板缓杈撳叆琛屻€傛斁鍦ㄦ悳绱㈡涓婇潰锛屾墍浠ュ畠鑷繁甯︿笂涓嬬暀鐧姐€?*/
+#file-new-row {
+  padding: 0 8px 6px;
+}
+
+#file-new-row[hidden] {
+  display: none;
+}
+
+#file-search-wrap {
+  padding: 6px 8px 4px;
+}
+
+#file-search-wrap[hidden] {
+  display: none;
+}
+
+#file-search {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+#file-search:focus {
+  outline: none;
+  border-color: var(--link-color);
+}
+
+#file-search::placeholder {
+  color: var(--text-muted);
+}
+
+/* 鈹€鈹€鈹€ 鍙抽敭鑿滃崟 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+#context-menu {
+  position: fixed;
+  z-index: 300;
+  min-width: 160px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-color);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+#context-menu[hidden] {
+  display: none;
+}
+
+#context-menu button {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+#context-menu button:hover {
+  background: var(--chrome-bg-hover);
+}
+
+/* 鈹€鈹€鈹€ 鍥炴敹绔?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+/* 鍥炴敹绔欏垪琛ㄨ窡鏂囦欢鍒楄〃闀垮緱涓€鏍凤細鍥炬爣 + 鍚嶅瓧 + 娆¤淇℃伅銆?   鍗曠嫭鍐欎竴濂楄€屼笉鏄鐢?#file-list 鐨勯€夋嫨鍣細鍥炴敹绔欐槸缃戦〉鐗堢嫭鏈夌殑锛?   涓嶅幓鍔ㄦ闈㈢鍏辩敤鐨?base.css銆?*/
+#trash-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#trash-list[hidden] {
+  display: none;
+}
+
+#trash-list button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#trash-list button:hover {
+  background: color-mix(in srgb, var(--text-color) 14%, transparent);
+}
+
+#trash-list .file-empty {
+  padding: 4px 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+/* 鍚嶅瓧瑕佽兘鏀剁缉锛氬彸杈硅繕鎸傜潃鐩綍鍜屾椂闂淬€?*/
+#trash-list .file-entry-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 鎵€鍦ㄧ洰褰曪細娆¤淇℃伅锛屽帇鏆椼€佺缉灏忥紝鍚嶅瓧澶暱鏃剁渷鐣ャ€?*/
+.trash-entry-dir {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+/* 鍒犻櫎鏃堕棿锛氶潬鍦ㄨ灏撅紝鏄洖鏀剁珯鏈€闇€瑕佺殑淇℃伅銆?*/
+.trash-entry-age {
+  flex: none;
+  margin-left: auto;
+  padding-left: 6px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+/* 鈹€鈹€鈹€ 闈㈡澘琛岀殑鐘舵€?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+/* 鎵€鍦ㄨ矾寰勶細鍒楄〃鏄墎骞崇殑锛屽悓鍚嶆枃浠堕潬瀹冨尯鍒嗐€傚帇鏆椼€佺缉灏忥紝璁╁悕瀛楄繕鏄富瑙掋€?*/
+#file-list .file-entry-dir {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+/* 閫変腑鐨勮锛氶珮浜紝浣嗕笉鎶㈠綋鍓嶆枃妗ｇ殑棰滆壊銆傚綋鍓嶆枃妗ｇ敤 active锛堜腑鎬ч潰锛夈€?*/
+#file-list button.selected {
+  background: color-mix(in srgb, var(--link-color) 16%, transparent);
+}
+
+/* 閲嶅懡鍚嶆椂鐨勮鍐呰緭鍏ユ銆傝窡鏅€氳涓€鏍烽珮锛屽埆璁╁垪琛ㄥ拷鐒惰烦涓€涓嬨€?*/
+#file-list .file-rename-input {
+  display: block;
+  width: calc(100% - 8px);
+  margin: 0 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--link-color);
+  border-radius: 5px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#file-list .file-rename-input:focus {
+  outline: none;
+}
+
+/* 鏂板缓鐢ㄧ殑杈撳叆妗嗭細鍦ㄦ悳绱㈡涓婇潰閭ｄ竴琛岋紝璺熼噸鍛藉悕闀垮緱涓€鏍凤紝
+   浣嗗畠鏄€屽紑濮嬩竴涓柊涓滆タ銆嶏紝缁欎釜鏇存槑纭殑杈规鑹插尯鍒嗕竴涓嬨€?*/
+#file-new-row .file-create-input {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--link-color);
+  border-radius: 6px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 12.5px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--link-color) 18%, transparent);
+}
+
+#file-new-row .file-create-input:focus {
+  outline: none;
+}
+
+#file-new-row .file-create-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* 鈹€鈹€鈹€ 澶栧３鐨勫樊寮?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+/* 缃戦〉鐗堟病鏈夌獥鍙ｆ爣棰樻爮锛岄《琛屼粠宸﹁竟寮€濮嬫帓锛屼笉鐢ㄧ粰 macOS 鐨勭孩缁跨伅璁╀綅銆?*/
+body.web-app #titlebar {
+  padding-left: 10px;
+  -webkit-app-region: no-drag;
+}
+
+/* 璇█鎸夐挳锛氶《鏍忛噷鍞竴涓€涓€岀敤瀛楄璇濄€嶇殑鎺т欢銆?   鍏朵綑鎸夐挳閮芥槸鍥炬爣锛屽搴﹀浐瀹?28px锛涜繖棰楁寜閽笂鍐欑殑鏄瑷€鍚嶏紝
+   瀹藉害寰楄窡鐫€鏂囧瓧璧帮紙銆屼腑銆嶄竴涓瓧锛屻€孍N銆嶄袱涓瓧姣嶏級銆?*/
+#titlebar > #lang-btn {
+  width: auto;
+  min-width: 28px;
+  padding: 0 7px;
+}
+
+#lang-btn .lang-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  /* 涓枃閭ｄ釜瀛楁槸鏂圭殑锛岃嫳鏂囨槸鏂圭殑锛屼袱涓竴璧锋帓浼氬乏鍙充笉榻愩€?*/
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+}
+
+/* 缃戦〉鐗堟病鏈夈€岀偣鏍囩鍏虫爣绛俱€嶇殑鎮诞鎻愮ず锛屾爣绛惧氨鏄爣绛俱€?*/
+.tab-entry {
+  cursor: pointer;
+}
+
+/* 缃戦〉鐗堢殑鏍囩椤垫槸鏍囬鏍忛噷鐨勪竴鎺掞紝鏍囩鍚嶈鐣欏嚭鍏抽棴閿殑浣嶇疆銆?   妗岄潰绔殑鏍囩鏄嫭绔嬬殑涓€琛岋紙鏈?16px 鍐呰竟璺濓級锛岀綉椤电増杩欐帓鎸ゅ湪椤舵爮閲岋紝
+   鍚嶅瓧宸﹁竟璐寸潃琛岄锛屾墍浠ュ彸杈硅缁欏叧闂敭璁╁嚭 16px銆?*/
+#tab-bar .tab-entry {
+  padding-right: 22px;
+}
+
+/* 鍏变韩搴撶殑鍙鏍囪锛氭爣绛惧悕鍚庨潰鎸備竴涓皬瀛楋紝鍒鐢ㄦ埛浠ヤ负鑳芥敼銆?*/
+#tab-bar .tab-entry-badge {
+  flex: none;
+  margin-left: 5px;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+}
+
+/* 鍏抽棴閿诞鍦ㄦ爣绛惧悕鍙宠竟銆傞潤姝㈡椂鐪嬩笉瑙侊紙鎮仠鎴栬仛鐒︽墠鐜板嚭鏉ワ級锛?   浣嗙儹鍖哄缁堝湪锛氭爣绛鹃〉鏄敤鎴锋渶甯哥偣鐨勫湴鏂逛箣涓€锛?   璁╀汉鍏堟偓鍋滄墠鑳藉彂鐜板畠澶氫竴閬撳伐搴忋€?*/
+#tab-bar .tab-entry-close {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: var(--chrome-bg-hover);
+  color: inherit;
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0s, background 0.12s, color 0.12s;
+}
+
+/* 16脳16 澶皬锛屾拺涓嶈捣涓€涓彲闈犵殑鐐瑰嚮鐩爣銆傝繖鍦堜笉鍙鐨勫鎵╂妸鐑尯琛ュ埌 24脳24锛?   瀹冧笉鐢讳换浣曚笢瑗匡紝鎵€浠ユ爣绛惧悕涓庡叧闂敭涔嬮棿鐨勯棿璺濅竴涓儚绱犻兘涓嶅姩銆?*/
+#tab-bar .tab-entry-close::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+#tab-bar .tab-entry.active .tab-entry-close {
+  background: var(--bg-color);
+}
+
+#tab-bar .tab-entry:hover .tab-entry-close,
+#tab-bar .tab-entry-close:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  /* 鏍囩搴曡壊娣″叆 0.15 绉掞紝鍏抽棴閿瓑瀹冩贰瀹屽啀鍑虹幇锛?     鍗婇€忔槑鐨勫簳浼氳鏍囩鍚嶄粠鍏抽棴閿簳涓嬮€忓嚭鏉ャ€?*/
+  transition: opacity 0s 0.15s, background 0.12s, color 0.12s;
+}
+
+#tab-bar .tab-entry.active:hover .tab-entry-close,
+#tab-bar .tab-entry.active .tab-entry-close:focus-visible {
+  transition: opacity 0s, background 0.12s, color 0.12s;
+}
+
+#tab-bar .tab-entry-close:hover {
+  background: color-mix(in srgb, var(--text-color) 14%, var(--chrome-bg-hover));
+  color: var(--text-color);
+}
+
+#tab-bar .tab-entry.active .tab-entry-close:hover {
+  background: color-mix(in srgb, var(--text-color) 12%, var(--bg-color));
+}
+
+/* 闈㈡澘鍦ㄧ綉椤电増榛樿鏄墦寮€鐨勶細鏂囦欢闈㈡澘鏄繖鍙版満鍣ㄤ笂鍞竴鐨勫鑸紝
+   钘忓湪鎸夐挳鍚庨潰绛変簬璁╃敤鎴峰厛鐚滀竴娆°€?*/
+#file-panel {
+  transition: transform 180ms cubic-bezier(0.2, 0, 1), opacity 120ms ease-out;
+}
+
+/* 鈹€鈹€鈹€ HTML 鏂囨。鐨勩€岄瑙?/ 婧愮爜銆嶅垏鎹?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+/* 鍒囨崲鏉′笌 iframe 閮界浉瀵?editor-region 瀹氫綅銆?*/
+#editor-region {
+  position: relative;
+}
+
+#html-view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  padding: 3px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--chrome-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+
+#html-view-toggle[hidden] {
+  display: none;
+}
+
+#html-view-toggle button {
+  min-width: 48px;
+  padding: 5px 12px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+#html-view-toggle button:hover {
+  color: var(--text-color);
+}
+
+#html-view-toggle button.active {
+  background: var(--bg-color);
+  color: var(--text-color);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+#html-preview-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #fff;
+}
+
+#html-preview-frame[hidden] {
+  display: none;
+}
+
+/* 鈹€鈹€鈹€ 宸︿晶宸ヤ綔鍖?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+/* 缃戦〉鐗堟妸瀵艰埅銆佹柊寤恒€佹悳绱€佸垪琛ㄤ笌宸ュ叿鍏ㄩ儴鏀惰繘宸﹁竟杩欎竴鍒楋細娴忚鍣ㄩ噷娌℃湁鑿滃崟鏍忥紝
+   鍏ュ彛钘忓湪鎸夐挳鍚庨潰绛変簬璁╃敤鎴峰厛鐚滀竴娆°€傛闈㈢涓嶅彈褰卞搷鈥斺€攁pp.css 鍙殢缃戦〉鐗堟瀯寤恒€?
+   鍋滈潬鏂瑰紡娌跨敤 base.css 閭ｅ锛氶潰鏉挎槸 position: fixed锛屼笉鍗犲竷灞€锛?   姝ｆ枃涓庢爣绛捐鑷繁璁╀綅銆傝繖閲屽彧鎶娿€屽彸杈广€嶆敼鎴愩€屽乏杈广€嶃€?*/
+
+body {
+  --file-panel-width: 244px;
+}
+
+/* 闈㈡澘鍦ㄥ乏杈癸紝鏍囩琛屽氨涓嶇敤涓哄畠鐣欏彸绔殑浣嶇疆浜嗐€?*/
+body.show-file-panel {
+  --panel-column: 0px;
+  --panel-inset-left: 0px;
+  --panel-inset-right: 0px;
+}
+
+#file-panel {
+  top: 0;
+  left: 0;
+  right: auto;
+  /* 涓€鍒楃焊璐┛鏁翠釜绐楀彛楂樺害锛氬搧鐗屽湪鏈€涓婇潰锛屽伐鍏峰湪鏈€涓嬮潰锛屼腑闂村彧鏈夊垪琛ㄥ湪婊氥€?*/
+  width: var(--file-panel-width);
+  padding: 12px 12px 10px;
+  border-left: 0;
+  /* 鍙宠竟涓嶇暀鍒嗗壊绾匡細閫変腑閭ｄ竴鏍艰鍜屾鏂囪繛鎴愪竴鐗囷紝涓棿涓嶈兘鏈変竴閬撶紳銆?*/
+  border-right: 0;
+  background: var(--chrome-bg);
+  transform: translateX(-100%);
+  overflow: hidden;
+  /* 鍘嬭繃鏍囩琛岋紙30锛夛細杩欎竴鍒楁槸瀹屾暣鐨勪竴鏉＄焊锛屼笉鑳借鏍囩琛岀殑搴曡壊鍒囦竴鍒€銆?     寮圭獥銆佽彍鍗曢兘鏄?150 浠ヤ笂锛屼粛鐒剁洊鍦ㄥ畠涓婇潰銆?*/
+  z-index: 31;
+}
+
+body.show-file-panel #file-panel {
+  transform: translateX(0);
+}
+
+/* 澶х翰鎶藉眽灞曞紑鏃讹紝姝ｆ枃瑕佺粰瀹冭鍑洪偅涓€娈点€?
+   鎶藉眽鏄诞灞傦紝涓嶅崰甯冨眬瀹藉害锛屾墍浠ユ鏂囦笉浼氳嚜鍔ㄨ翰寮€鈥斺€斿睍寮€鏃跺畠浼氱洊浣?   姝ｆ枃宸﹁竟閭ｄ竴鍧椼€傝繖閲岀粰姝ｆ枃鍔犱竴娈靛乏鍐呰竟璺濓紝鎶婂畠鎺ㄥ埌鎶藉眽鍙宠竟銆?   鍙橀噺涓庨潰鏉跨殑 --panel-inset-left 鍒嗗紑锛氶潰鏉挎槸甯搁┗鐨勪竴鍒楋紝
+   鎶藉眽鏄复鏃剁殑娴眰锛屼袱鑰呯殑寮€鍚堜簰涓嶇浉骞层€?*/
+body {
+  --outline-inset: 0px;
+}
+
+body.outline-open {
+  --outline-inset: 240px;
+}
+
+@media (max-width: 900px) {
+  body.outline-open {
+    --outline-inset: min(240px, 72vw);
+  }
+}
+
+/* 姝ｆ枃璁╀綅锛氱粰 #editor 鐨勬粴鍔ㄥ鍣ㄥ姞宸﹀唴杈硅窛銆?   .cm-content 鐨勫眳涓槸鍦ㄨ繖涓洅瀛愰噷绠楃殑锛屾墍浠ユ暣鍒楁枃瀛椾竴璧峰彸绉汇€?*/
+body.outline-open #editor {
+  padding-left: var(--outline-inset);
+}
+
+/* 鏍囩浠庡伐浣滃尯鍙宠竟寮€濮嬫帓锛屼笉鍐嶅帇鍒板搧鐗屼笂銆?   宸﹁竟璺濆繀椤绘槸姝ｆ枃宸︾紭鏈韩锛? 渚ф爮瀹藉害锛夛紝涓嶈兘鍐嶅鍑犲儚绱狅細
+   鏍囩鏄竴鍒楀垪璐寸潃姝ｆ枃鐨勭焊锛岀涓€鏍奸偅鏉＄珫绾胯姝ｅソ钀藉湪姝ｆ枃鐨勮竟绾夸笂锛?   澶氬嚭 10px 鏁存帓杈规灏辫窡鐫€鍙崇Щ锛岀湅涓婂幓鍍忔暣浣撻敊浣嶃€?*/
+#titlebar {
+  padding-left: 0;
+}
+
+body.show-file-panel #titlebar {
+  padding-left: var(--file-panel-width);
+}
+
+/* 鈹€鈹€ 椤舵爮閲岀殑鏂囨。鍒囨崲鍣?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+   寮€鐫€鐨勮繖鍑犵瘒妯潃鎺掑湪椤舵爮锛岄潬宸︼紝璺熸闈㈢閭ｆ帓鏍囩涓€涓綅缃€?   鍘熸潵瀹冪珫鐫€濉炲湪姝ｆ枃宸﹁竟閭ｄ竴鍒楅噷锛氫綅缃お鍋忥紙瑕佸線鍥炵湅鎵嶆壘寰楀埌锛夛紝
+   杩樻妸澶х翰閭ｄ竴鍒楁尋绐勪簡銆?*/
+
+#titlebar #tab-bar {
+  /* 璐寸潃椤舵爮宸﹁竟鎺掞紝鏍囩浠庡畠寮€濮嬨€?*/
+  flex: 0 1 auto;
+  min-width: 0;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  /* 鏍囩澶氫簡灏辨í鍚戞粴鍔紝涓嶈鎶婇《鏍忓彸杈归偅鍑犻鎸夐挳鎸ゅ嚭鍘汇€?*/
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+/* 鍗＄墖寮忔爣绛撅細杞ㄩ亾涓婁竴鏋氭灇鍦嗚灏忓崱鐗囷紝婵€娲荤殑閭ｅ紶鐧藉簳娴捣銆?*/
+#titlebar #tab-bar .tab-entry {
+  height: 26px;
+  max-width: 170px;
+  padding: 0 8px 0 10px;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-left-color: transparent;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text-color) 5%, transparent);
+  font-size: 12.5px;
+}
+
+#titlebar #tab-bar .tab-entry:hover {
+  background: var(--chrome-bg-hover);
+}
+
+#titlebar #tab-bar .tab-entry.active {
+  background: var(--bg-color);
+  border-color: var(--shell-line);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+#titlebar #tab-bar .tab-entry-icon {
+  display: inline-flex;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+#titlebar #tab-bar .tab-entry-icon svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#titlebar #tab-bar .tab-entry.active .tab-entry-icon {
+  color: var(--text-color);
+}
+
+/* 鍏抽棴閿父鏄撅細鍙傝€冨浘閲?脳 涓€鐩存祬鐏板彲瑙侊紝鎮仠鍐嶅姞娣憋紱榛樿搴曡壊閫忔槑锛?   璺熷崱鐗囪嚜宸辩殑搴曡壊璧帮紝涓嶅彔涓€灞備笉閫忔槑鍧椼€?*/
+#titlebar #tab-bar .tab-entry-close {
+  opacity: 0.45;
+  pointer-events: auto;
+  background: transparent;
+  transition: background 0.12s, color 0.12s, opacity 0.12s;
+}
+
+#titlebar #tab-bar .tab-entry-close:hover {
+  opacity: 1;
+}
+
+#titlebar #tab-bar .tab-entry-name {
+  max-width: 104px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 淇濆瓨鐘舵€佷笌闈㈡澘寮€鍏抽潬鍙筹紝鎶婃爣绛捐繖涓€鎺掗《鍒板乏杈瑰幓銆?*/
+#titlebar #save-status {
+  margin-left: auto;
+}
+
+body.show-file-panel #editor-region {
+  width: calc(100% - var(--file-panel-width));
+  margin-left: var(--file-panel-width);
+}
+
+/* 鎷栨嫿鏀瑰搴︾殑鐑尯璺熺潃鍒板乏杈规潵銆?*/
+#panel-resizer {
+  left: calc(var(--file-panel-width) - 4px);
+  right: auto;
+}
+
+/* 鈹€鈹€ 涓诲尯椤碉細鍥炴敹绔?/ 璁剧疆 / 娣诲姞鐭ヨ瘑搴?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+   杩欎笁椤典笉鏄枃妗ｏ細瀹冧滑鏁村潡閾哄湪姝ｆ枃涓婇潰锛屾鏂囧湪涓嬮潰鏃笉鏄剧ず涔熶笉鎺ユ敹閿洏銆?   鍙湁鐐广€屾枃浠躲€嶏紙鎴栨墦寮€涓€绡囨枃妗ｏ級鎵嶅洖鍒板彲浠ョ紪杈戠殑閭ｄ竴椤碘€斺€?   浠ュ墠瀹冧滑閮芥寕鍦ㄤ竴寮犲彲鍐欐枃妗ｅ簳涓嬶紝鐢ㄦ埛鍒嗕笉娓呰嚜宸辨槸鍦ㄧ湅鍥炴敹绔欒繕鏄湪鍐欎笢瑗裤€?*/
+
+#main-pages {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden auto;
+  box-sizing: border-box;
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+/* 闈㈡澘鏄诞鍦ㄤ笂闈㈢殑鍥哄畾瀹跺叿锛岄〉闈㈠唴瀹瑰緱璁╁紑瀹冪殑瀹藉害銆?*/
+body.show-file-panel #main-pages {
+  padding-left: var(--file-panel-width);
+}
+
+/* 涓嶅湪姝ｆ枃椤垫椂锛岄《涓婄殑鏂囨。鏍囩鏍忓拰缂栬緫鍣ㄤ竴璧锋敹璧凤細
+   鐣欑潃瀹冧滑锛岀敤鎴蜂細瀵圭潃鍥炴敹绔欏幓鐐规爣绛鹃〉銆?*/
+body.main-alt #titlebar,
+body.main-alt #editor-region {
+  display: none;
+}
+
+.main-page {
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 36px 44px 56px;
+}
+
+.main-head h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.main-sub {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* 鍒嗗潡锛氫竴鍧椾竴浠朵簨锛堜富棰樸€佸叾瀹冿級锛屼笉鍫嗘垚涓€涓插皬鍗＄墖銆?*/
+.main-block {
+  margin-top: 30px;
+}
+
+.main-block h2 {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+/* 鈹€鈹€ 12 涓富棰樿壊鍧?鈹€鈹€ */
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 12px;
+}
+
+.theme-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--shell-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.theme-swatch:hover {
+  border-color: color-mix(in srgb, var(--text-color) 32%, transparent);
+}
+
+.theme-swatch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--link-color);
+}
+
+/* 鑹插潡鏈韩灏辨槸閭ｅ涓婚鐨勭焊锛氬簳鑹层€佹鏂囪壊銆佸己璋冭壊鍚勫崰涓€澶勩€?*/
+.theme-swatch-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 62px;
+  background: var(--swatch-bg);
+  color: var(--swatch-text);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.theme-swatch-aa {
+  line-height: 1;
+}
+
+/* 寮鸿皟鑹诧細宸︿笅瑙掍竴棰楀皬鐐癸紝璺?Aa 涓€璧锋妸鏁村鐨勪笁涓壊閮介湶鍑烘潵銆?*/
+.theme-swatch-dot {
+  position: absolute;
+  left: 10px;
+  bottom: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--swatch-accent);
+}
+
+.theme-swatch-name {
+  padding: 7px 10px 8px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-swatch.selected {
+  border-color: var(--link-color);
+  box-shadow: 0 0 0 1px var(--link-color);
+}
+
+.theme-swatch.selected .theme-swatch-name {
+  color: var(--text-color);
+}
+
+.theme-swatch.selected .theme-swatch-name::after {
+  content: ' 鉁?;
+  color: var(--link-color);
+  font-weight: 600;
+}
+
+/* 鈹€鈹€ 璁剧疆閲岄偅涓よ锛堣瑷€銆侀€€鍑猴級 鈹€鈹€ */
+
+.main-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.main-row:hover {
+  background: color-mix(in srgb, var(--text-color) 6%, transparent);
+  box-shadow: inset 2px 0 0 var(--link-color);
+}
+
+.main-row svg {
+  color: var(--text-muted);
+}
+
+.main-row .lang-label {
+  display: inline-block;
+  min-width: 22px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.main-row-text {
+  color: var(--text-color);
+}
+
+/* 鈹€鈹€ 娣诲姞鐭ヨ瘑搴擄細涓€寮犺〃鍗?鈹€鈹€ */
+
+.main-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.main-field span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.main-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.main-field input:focus-visible {
+  outline: none;
+  border-color: var(--link-color);
+}
+
+#ak-error {
+  margin-top: 14px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--link-color) 12%, transparent);
+  color: var(--text-color);
+  font-size: 12.5px;
+}
+
+#ak-error[hidden] {
+  display: none;
+}
+
+.main-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.main-actions button {
+  padding: 9px 18px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.main-actions button:hover {
+  border-color: color-mix(in srgb, var(--text-color) 32%, transparent);
+}
+
+/* 銆屾坊鍔犮€嶆槸杩欎竴椤靛敮涓€鐨勪富鎸夐挳锛氬疄蹇冦€佸帇鍦?accent 涓娿€佸瓧鐢ㄧ焊鑹层€?*/
+.main-actions #ak-ok {
+  border-color: var(--link-color);
+  background: var(--link-color);
+  color: var(--bg-color);
+  font-weight: 500;
+}
+
+.main-actions #ak-ok:hover {
+  filter: brightness(0.94);
+}
+
+.main-actions #ak-ok:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* 鈹€鈹€ 鍥炴敹绔欐惉鍒颁富鍖轰箣鍚庣殑涓ゅ璋冩暣 鈹€鈹€ */
+
+/* 渚ф爮閲岄偅 14px 缂╄繘鏄负浜嗙湅璧锋潵鍍忋€屾枃浠躲€嶇殑瀛愬唴瀹癸紱鏁撮〉涓婁笉闇€瑕併€?*/
+#main-trash #trash-list {
+  margin-top: 18px;
+  padding-left: 0;
+  gap: 2px;
+}
+
+/* 涓€鏁撮〉瀹斤紝琛屽彲浠ラ珮涓€鐐广€佸渾涓€鐐广€?*/
+#main-trash #trash-list button {
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+#main-trash #trash-list .file-empty {
+  padding: 10px 2px;
+}
+
+/* 绐勫睆锛氶〉闈㈠唴杈硅窛鏀朵竴鏀讹紝鑹插潡涔熻繕鑳芥憜鎴愪袱涓夊垪銆?*/
+@media (max-width: 640px) {
+  .main-page {
+    padding: 24px 18px 40px;
+  }
+
+  .theme-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+  }
+}
+
+
+/* 鈹€鈹€ 鍝佺墝 鈹€鈹€ */
+
+.ws-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 2px 4px 0;
+  margin-bottom: 14px;
+}
+
+/* 宸︿笂瑙掗偅涓柟褰㈡爣璁帮細鍍忕礌灏忕數鑴戯紙鏄庝粩锛夈€?   搴曞浘鐢?main.ts 鐨?setupBrandMark() 璁炬垚 background-image锛?   杩欓噷鍙褰㈢姸锛氬渾瑙掕鍥俱€佺洊浣忓簳鑹层€佷笉閲嶅閾恒€?*/
+.ws-mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background-color: var(--link-color);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: var(--bg-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ws-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-color);
+}
+
+/* 鈹€鈹€ 椤堕儴涓や釜涓绘搷浣滐細鏂板缓 / 娣诲姞 鈹€鈹€ */
+
+.ws-new-row {
+  display: flex;
+  gap: 8px;
+}
+
+.ws-new {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: var(--link-color);
+  color: var(--bg-color);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.ws-new:hover {
+  background: color-mix(in srgb, var(--link-color) 86%, var(--text-color));
+}
+
+.ws-new:active {
+  transform: translateY(1px);
+}
+
+/* 娣诲姞锛氭绾т富鎿嶄綔锛屾祬鑹茬孩搴曠孩瀛椼€佽竟妗嗘竻鏅帮紝鍒嗛噺姣斻€屾柊寤恒€嶈交浣嗕竴鐪艰兘鐐广€?*/
+
+
+
+
+/* 鈹€鈹€ 鎼滅储 鈹€鈹€ */
+
+#file-search-wrap {
+  position: relative;
+  margin-top: 10px;
+  padding: 0;
+}
+
+#file-search-wrap[hidden] {
+  display: none;
+}
+
+.ws-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+#file-search {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 28px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+#file-search:focus {
+  outline: none;
+  border-color: var(--link-color);
+}
+
+/* 鈹€鈹€ 瀵艰埅 鈹€鈹€ */
+
+.ws-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  /* 寰€鍙冲鍚冩帀闈㈡澘閭?12px 鍐呰竟璺濓紝鍐嶈嚜宸辫ˉ鍥炴潵锛?     杩欐牱閫変腑鐨勯偅涓€鏍艰兘璐村埌闈㈡澘杈圭晫锛屾粴鍔ㄧ殑瀹藉害鍗磋繕鏄師鏉ョ殑銆?*/
+  margin-right: -12px;
+  padding: 10px 12px 4px 0;
+  border-top: 1px solid var(--shell-line);
+  /* 閫変腑鐨勯偅涓€鏍间細寰€鍙充几鍑哄唴瀹瑰尯锛堜几杩涢潰鏉垮唴杈硅窛锛夛紝
+     妯悜灏变笉鑳藉啀鍑虹幇婊氬姩鏉★細鍒囨帀锛岀旱鍚戠収鏃у彲浠ユ粴銆?*/
+  overflow: hidden auto;
+}
+
+.ws-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  /* 搴曡壊涓嶅仛杩囨浮锛氬垏鏍囩鏃跺繀椤荤珛鍒诲彉锛屽埆鍑虹幇"鍗婄伆鍗婄櫧"鐨勪腑闂存€併€?*/
+  transition: color 0.12s;
+}
+
+.ws-nav-item svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.ws-nav-item span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-nav-item:hover {
+  background: var(--chrome-bg-hover);
+  color: var(--text-color);
+}
+
+/* 褰撳墠椤电殑绔栫嚎锛氬彧鍦ㄥ乏杈硅创涓€鏉★紝璺熺潃鍦嗚璧般€?*/
+.ws-nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--link-color);
+}
+
+/* 閫変腑鐨勯偅涓€鏍忚璺熷彸杈圭殑姝ｆ枃鍖鸿繛鎴愪竴鐗囷細
+   搴曡壊鐩存帴鍙栨鏂囩殑绾歌壊锛?-bg-color锛夛紝骞朵笖鍚戝彸椤跺嚭闈㈡澘鐨勫唴杈硅窛锛?   涓€鐩磋创鍒伴潰鏉胯竟鐣岋紝鍙暀宸﹁竟涓や釜鍦嗚銆傝繖鏍峰畠鐪嬭捣鏉ユ槸浠庢鏂囬偅寮犵焊涓?   浼稿嚭鏉ョ殑涓€鏍硷紝鑰屼笉鏄晶鏍忛噷鍙﹀鐢荤殑涓€鍧椼€?*/
+.ws-nav-item.active {
+  margin-right: 0;
+  /* 鎶婇潰鏉垮彸杈归偅 12px 涔熷悆杩涙潵锛屾濂介《鍒拌竟鐣屻€?*/
+  width: calc(100% + 12px);
+  padding-right: 21px;
+  border-radius: 8px 0 0 8px;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+/* 灞曞紑绠ご锛氭敹璧锋椂鏈濆彸锛屽睍寮€鏃惰浆鎴愭湞涓嬨€?*/
+.ws-caret {
+  flex: none;
+  opacity: 0.5;
+  transition: transform 0.15s ease;
+}
+
+.ws-nav-item.expanded .ws-caret,
+.ws-sub-item.expanded .ws-caret {
+  transform: rotate(90deg);
+}
+
+/* 鈹€鈹€ 銆屾枃浠躲€嶄笅闈㈢殑鍐呭锛氬ぇ绾插紑鍏?+ 鏂囨。鍒楄〃 鈹€鈹€ */
+
+#ws-trash-body {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 6px;
+}
+
+#ws-trash-body[hidden] {
+  display: none;
+}
+
+/* 鈹€鈹€ 鏂囦欢琛?+ 姣忕瘒鏂囦欢鑷繁鐨勫ぇ绾?鈹€鈹€ */
+
+/* 涓€琛屾枃浠?= 鏂囦欢鍚?+ 鍙宠竟涓€棰楃澶淬€傜偣绠ご灞曞紑杩欑瘒鐨勫ぇ绾诧紝鐐瑰悕瀛楁墠鏄墦寮€瀹冦€?*/
+.file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#file-list .file-row > button[data-path] {
+  flex: 1 1 0;
+  min-width: 0;
+  /* base.css 缁欏垪琛ㄦ寜閽浜?width:100%锛岃繖閲屽繀椤昏繕鍥炲幓锛?     涓嶇劧瀹冨崰婊′竴鏁磋锛岀澶翠細琚尋鍒颁笅涓€琛屽幓銆?*/
+  width: auto;
+}
+
+/* 绠ご鎸夐挳锛氱獎銆佹棤杈规锛屽彧鍦ㄦ偓鍋滄椂娴嚭鏉ャ€傚畠姣旀枃浠跺悕瀹夐潤锛?   鍏嶅緱鐢ㄦ埛浠ヤ负瀹冩槸銆屾墦寮€銆嶃€?*/
+#file-list .file-outline-toggle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+#file-list .file-outline-toggle svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0.5;
+  transition: transform 0.15s ease, opacity 0.12s;
+}
+
+#file-list .file-outline-toggle:hover {
+  background: var(--chrome-bg-hover);
+  color: var(--text-color);
+}
+
+#file-list .file-outline-toggle:hover svg {
+  opacity: 0.9;
+}
+
+#file-list .file-outline-toggle.open svg {
+  transform: rotate(90deg);
+  opacity: 0.75;
+}
+
+/* 澶х翰鎸傚湪杩欎竴琛屼笅闈紝鏁磋鍗犳弧銆佸線鏂囦欢鍚嶄笅闈㈢缉杩涖€?*/
+.file-outline {
+  flex: 0 0 auto;
+  width: calc(100% - 8px);
+  box-sizing: border-box;
+  list-style: none;
+  margin: 0 0 4px 8px;
+  padding: 1px 0 2px 16px;
+  border-left: 1px solid var(--shell-line);
+}
+
+#file-list .file-outline button {
+  display: block;
+  padding: 3px 6px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+#file-list .file-outline button:hover {
+  color: var(--text-color);
+  background: var(--chrome-bg-hover);
+}
+
+.file-outline-note {
+  padding: 3px 6px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+/* 鍒楄〃鏁翠綋缂╄繘鍒板鑸枃瀛椾笅闈紝鐪嬭捣鏉ユ槸銆屾枃浠躲€嶇殑瀛愬唴瀹广€?*/
+#file-list,
+#trash-list {
+  padding-left: 14px;
+}
+
+/* 鈹€鈹€ 鍒楄〃鍖猴紙鍞竴浼氭粴鐨勫湴鏂癸級 鈹€鈹€ */
+
+#file-new-row {
+  padding: 8px 0 0;
+}
+
+#file-new-row[hidden] {
+  display: none;
+}
+
+#file-list,
+#outline-list,
+#trash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* 鈹€鈹€ 搴曢儴宸ュ叿 鈹€鈹€ */
+
+.ws-foot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--shell-line);
+}
+
+/* 瀛楁暟缁熻鍋氭垚涓€鏋氬畨闈欑殑鐘舵€佹潯锛氬畠涓嶆槸鎸夐挳锛屾槸杩欎竴鍒椾笂鐨勪俊鎭€?*/
+.ws-stat {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--link-color) 7%, var(--bg-color));
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+
+/* 瀛楀彿锛氫袱棰楀皬鏂归挳銆傚畠浠瘮銆屾柊寤恒€嶅皬涓€鍙枫€佹槸鎻忚竟涓嶆槸瀹炲績鈥斺€?   涓€涓槸涓绘搷浣滐紝涓€涓槸寰皟锛屽舰鐘朵笌鍒嗛噺閮藉緱璇存竻妤氥€?*/
+.ws-textsize {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ws-textsize-label {
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.ws-seg {
+  display: flex;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-color);
+}
+
+.ws-seg button {
+  width: 38px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ws-seg button + button {
+  border-left: 1px solid var(--shell-line);
+}
+
+.ws-seg button:hover {
+  background: var(--chrome-bg-hover);
+}
+
+.ws-seg button:active {
+  background: color-mix(in srgb, var(--link-color) 14%, var(--bg-color));
+}
+
+/* 鍔熻兘鍧楋細鏌ユ壘鐣欏湪搴曟爮锛涗富棰樸€佽瑷€銆侀€€鍑哄凡缁忔惉杩涖€岃缃€嶉偅涓€鏍忋€?*/
+.ws-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* 鍙墿涓€鍧楁椂璁╁畠鏁村锛屼笉瑕佸闆堕浂鍗犲崐鏍笺€?*/
+.ws-tiles.single {
+  grid-template-columns: 1fr;
+}
+
+.ws-tile {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--shell-line);
+  border-radius: 9px;
+  background: var(--bg-color);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.ws-tile svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.ws-tile:hover {
+  color: var(--text-color);
+  border-color: color-mix(in srgb, var(--link-color) 40%, var(--shell-line));
+  background: var(--chrome-bg-hover);
+}
+
+.ws-lang .lang-label {
+  color: var(--text-color);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* 鈹€鈹€ 璁剧疆鏍?鈹€鈹€
+   涓婚 / 璇█ / 閫€鍑轰笁椤广€傝窡鏂囦欢鍒楄〃涓€鏍风缉杩涘埌瀵艰埅鏂囧瓧涓嬮潰锛?   鐪嬭捣鏉ユ槸銆岃缃€嶈繖涓€鏍忕殑鍐呭锛岃€屼笉鏄張鍗犱簡涓夋潯瀵艰埅銆?*/
+.ws-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px 2px 4px 14px;
+}
+
+.ws-settings[hidden] {
+  display: none;
+}
+
+.ws-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.ws-setting svg {
+  flex: none;
+  opacity: 0.8;
+}
+
+.ws-setting .lang-label {
+  flex: none;
+  width: 18px;
+  color: var(--text-color);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* 鎮仠鍙偣浜枃瀛楀拰涓€鏉″乏渚х粏绾匡紝涓嶅啀鍙﹀閾轰竴鍧楃伆搴曗€斺€?   鍚﹀垯灞曞紑鐨勮缃笅闈細鎸傜潃涓€涓?灏忕伆鍗＄墖"锛岃窡閫変腑閭ｄ竴鏍艰繛涓嶆垚涓€鐗囥€?*/
+.ws-setting:hover {
+  background: transparent;
+  box-shadow: inset 2px 0 0 var(--link-color);
+  color: var(--text-color);
+}
+
+/* 鈹€鈹€ 绐勫睆 鈹€鈹€ */
+
+@media (max-width: 900px) {
+  body {
+    --file-panel-width: 216px;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    --file-panel-width: 188px;
+  }
+
+  .ws-tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .ws-new {
+    height: 36px;
+  }
+}
+/* 闈㈡澘鍦ㄥ乏杈癸紝寮€鍏冲浘鏍囦篃瑕佹湞宸︼細鍥炬爣涓婇偅鏉＄珫绾垮氨鏄潰鏉胯繖涓€鍒楃殑浣嶇疆銆?*/
+#file-toggle-btn svg {
+  transform: scaleX(-1);
+}
+/* 鈹€鈹€ 褰撳墠鐢ㄦ埛 鈹€鈹€ */
+
+.ws-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.ws-user[hidden] {
+  display: none;
+}
+
+.ws-avatar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--link-color) 16%, var(--bg-color));
+  color: var(--text-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ws-user-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.ws-account {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.ws-account-email {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.main-row-action {
+  flex: none;
+  margin-left: auto;
+  padding: 5px 10px;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.main-row-action:hover {
+  border-color: var(--link-color);
+  color: var(--link-color);
+}
+
+.profile-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.profile-edit[hidden] {
+  display: none;
+}
+
+.profile-edit input {
+  padding: 8px 10px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-size: 13px;
+}
+
+.profile-edit-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.profile-edit-actions button {
+  padding: 6px 12px;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#profile-save {
+  background: var(--link-color);
+  border-color: var(--link-color);
+  color: #fff;
+}
+
+/* 鈹€鈹€ 鍥炴敹绔欙細涓€鏍间竴浠芥枃妗?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+   鍥炴敹绔欓噷姣忎唤鏂囨。閮芥槸涓€寮犲崱鐗囷細鍥炬爣 + 鍚嶅瓧鍦ㄤ笂锛岀洰褰?/ 鍒犻櫎鏃堕棿鍦ㄤ笅锛?   搴曢儴涓ら鍐欐槑鍔ㄤ綔鐨勬寜閽€傛暣鍗＄偣鍑?鎭㈠澶鏄撹瑙︼紝鎵€浠ヤ笉鍋氭暣鍗＄偣鍑汇€?*/
+
+/* 鈹€鈹€ 鍥炴敹绔欏伐鍏锋爮锛氬叏閫?+ 鎵归噺 / 鍏ㄩ儴鎿嶄綔 鈹€鈹€ */
+.trash-toolbar {
+  margin-top: 14px;
+}
+
+.trash-toolbar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.trash-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.trash-toolbar-info {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.trash-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.trash-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.trash-toolbar-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.trash-toolbar-btn:not(:disabled):hover {
+  border-color: var(--link-color);
+  color: var(--link-color);
+}
+
+.trash-toolbar-purge:not(:disabled),
+.trash-toolbar-purge-all:not(:disabled) {
+  color: var(--text-muted);
+}
+
+.trash-toolbar-purge:not(:disabled):hover,
+.trash-toolbar-purge-all:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--link-color) 60%, transparent);
+  color: var(--link-color);
+}
+
+#main-trash .trash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.trash-row-check {
+  margin: 0;
+  cursor: pointer;
+}
+
+#main-trash .trash-grid .file-empty {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+#main-trash .trash-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 13px 10px;
+  border: 1px solid var(--shell-line);
+  border-radius: 10px;
+  background: transparent;
+}
+
+#main-trash .trash-card:hover {
+  border-color: color-mix(in srgb, var(--text-color) 26%, transparent);
+}
+
+#main-trash .trash-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+#main-trash .trash-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+#main-trash .trash-card-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+#main-trash .trash-card-meta .trash-entry-dir {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#main-trash .trash-card-meta .trash-entry-age {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* 涓ら鍔ㄤ綔鎸夐挳锛氭仮澶嶆槸甯歌鎻忚竟锛屽交搴曞垹闄ゅ彧鐢ㄥ帇鏆楃殑瀛楄壊鎻愮ず锛?   涓や釜閮戒笉鍋氬疄蹇冣€斺€斿畠浠兘涓嶆槸杩欎竴椤电殑"涓绘搷浣?銆?*/
+#main-trash .trash-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+#main-trash #trash-list .trash-card-restore,
+#main-trash #trash-list .trash-card-purge {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-color);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#main-trash #trash-list .trash-card-restore:hover {
+  border-color: var(--link-color);
+  background: transparent;
+  color: var(--link-color);
+}
+
+#main-trash #trash-list .trash-card-purge {
+  color: var(--text-muted);
+}
+
+#main-trash #trash-list .trash-card-purge:hover {
+  border-color: color-mix(in srgb, var(--link-color) 60%, transparent);
+  background: transparent;
+  color: var(--link-color);
+}
+
+/* 鈹€鈹€ 閫€鍑虹櫥褰曠‘璁?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+
+/* 澶嶇敤 .dialog-mask 鐨勫畾浣嶄笌閬僵锛沎hidden] 寰楀帇杩囧畠鐨?display:flex銆?*/
+#logout-confirm[hidden] {
+  display: none;
+}
+
+#logout-confirm .dialog-card {
+  width: min(380px, calc(100% - 48px));
+}
+
+#logout-confirm .dialog-actions #logout-ok {
+  border-color: var(--link-color);
+  background: var(--link-color);
+  color: var(--bg-color);
+  font-weight: 500;
+}
+
+#logout-confirm .dialog-actions #logout-ok:hover {
+  filter: brightness(0.94);
+}
+
+/* 绐勫睆锛氳繖涓ら〉閮芥敼鎴愬崟鍒楋紝鍗＄墖閾烘弧涓€琛屻€?*/
+@media (max-width: 640px) {
+  #main-trash .trash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 鈹€鈹€ 涓诲尯椤垫爣棰樿 鈹€鈹€ */
+
+.main-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.main-head-action {
+  padding: 6px 13px;
+  border: 1px solid var(--shell-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.main-head-action:hover {
+  background: color-mix(in srgb, var(--text-color) 8%, transparent);
+}
+
+/* 鈹€鈹€ 鏂板缓鐭ヨ瘑搴擄細涓€寮犲崱涓や欢浜嬶紝涓婇潰璧峰悕瀛楀缓鑷繁鐨勫簱锛屼笅闈㈡嬁閾炬帴鏀跺埆浜虹殑搴?鈹€鈹€ */
+
+#kb-create-dialog[hidden] {
+  display: none;
+}
+
+#kb-create-dialog .dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#kb-create-dialog .dialog-head h2 {
+  margin: 0;
+}
+
+#kb-create-dialog .dialog-close {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#kb-create-dialog .dialog-close:hover {
+  background: color-mix(in srgb, var(--text-color) 8%, transparent);
+  color: var(--text-color);
+}
+
+#kb-create-dialog .kb-create-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#kb-create-dialog .kb-create-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+}
+
+#kb-create-dialog .kb-create-action {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#kb-create-dialog .kb-create-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#kb-create-dialog #new-kb-ok {
+  border-color: var(--link-color);
+  background: var(--link-color);
+  color: var(--bg-color);
+  font-weight: 500;
+}
+
+#kb-create-dialog .kb-create-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+#kb-create-dialog .kb-create-or::before,
+#kb-create-dialog .kb-create-or::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--border-color);
+}
+
+#kb-create-dialog .kb-join-hint {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+#kb-create-dialog #join-kb-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* 鍒嗕韩寮圭獥閲岀殑妗ｄ綅寮€鍏筹細涓ゆ牸骞舵帓锛岄€変腑鐨勯偅鏍煎疄蹇冦€?   瀹冪殑浣滅敤鏄€屽嚟杩欎覆鐮佽繘鏉ョ殑浜鸿兘鍋氫粈涔堛€嶏紝鎵€浠ュ拰鍒嗕韩鐮佹尐鐫€鏀俱€?*/
+:is(#share-kb-dialog, #kb-members-dialog) .share-role {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 0;
+}
+
+:is(#share-kb-dialog, #kb-members-dialog) .share-role-label {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+:is(#share-kb-dialog, #kb-members-dialog) .share-role-opts {
+  display: flex;
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+:is(#share-kb-dialog, #kb-members-dialog) .share-role-opts .share-role-opt {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+:is(#share-kb-dialog, #kb-members-dialog) .share-role-opts .share-role-opt + .share-role-opt {
+  border-left: 1px solid var(--border-color);
+}
+
+:is(#share-kb-dialog, #kb-members-dialog) .share-role-opts .share-role-opt:hover {
+  background: var(--chrome-bg-hover);
+  color: var(--text-color);
+}
+
+:is(#share-kb-dialog, #kb-members-dialog) .share-role-opts .share-role-opt.active {
+  background: var(--link-color);
+  color: var(--bg-color);
+  font-weight: 500;
+}
+
+#share-kb-dialog #share-kb-code {
+  margin-top: 12px;
+}
+
+/* 閾炬帴鏈韩灏辨槸鍙偣鐨勶細鐐瑰紑璧版柊鏍囩锛岃蛋 ?s= 閭ｆ潯钀藉湴娴佺▼銆?   瀹冩尐鐫€鍙妗嗘斁锛屾兂澶嶅埗灏卞鍒讹紝鎯冲氨鍦伴瑙堝氨鐐瑰畠銆?*/
+
+
+/* inline-flex 浼氱洊鎺?hidden 鐨勯粯璁?display:none锛屽緱鑷繁璇翠竴娆°€?*/
+
+/* 鈹€鈹€ 鐭ヨ瘑搴撴爲锛氭寕鍦ㄤ晶鏍忋€岀煡璇嗗簱銆嶉偅涓€椤逛笅闈?鈹€鈹€
+   鐐广€岀煡璇嗗簱銆嶅彸杈瑰氨鏄紪杈戝櫒锛屽簱鍒楄〃鏀惰繘杩欎竴鍒楁垚涓轰竴妫靛皬鏍戙€?   琛岃绐勩€佸彧鐣欎竴琛岀渷鐣ュ彿锛氫晶鏍忔槸鎷挎潵鍒囨枃妗ｇ殑锛屼笉鏄嬁鏉ヨ鏍囬鐨勩€?*/
+
+#file-panel .kb-tree {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 54vh;
+  margin: 3px 0 3px 17px;
+  padding: 0 0 7px 9px;
+  border-left: 1px solid var(--shell-line);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+#file-panel .kb-tree .file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 1px 0;
+}
+
+#file-panel .kb-tree .file-row > :is(button[data-path], button[data-shared-doc]) {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  width: auto;
+  padding: 5px 7px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+#file-panel .kb-tree .file-row > :is(button[data-path], button[data-shared-doc]):hover {
+  background: var(--chrome-bg-hover);
+  color: var(--text-color);
+}
+
+#file-panel .kb-tree .file-row > :is(button[data-path], button[data-shared-doc]).active {
+  background: color-mix(in srgb, var(--link-color) 11%, transparent);
+  color: var(--text-color);
+  font-weight: 500;
+}
+
+#file-panel .kb-tree .file-row > :is(button[data-path], button[data-shared-doc]) .file-entry-icon {
+  flex: none;
+  opacity: 0.55;
+}
+
+#file-panel .kb-tree .file-row > :is(button[data-path], button[data-shared-doc]) .file-entry-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 鐩綍杩欎竴琛屽湪鏍戜笂涓嶅啓锛氭爲鏈韩灏辨槸鎸夌洰褰曟帓鐨勶紝鍙冲崐杈硅繕鏈夋鏂囥€?*/
+#file-panel .kb-tree .file-entry-dir {
+  display: none;
+}
+
+/* 澶х翰绠ご鍜屽ぇ绾插垪琛ㄩ兘涓嶈繘渚ф爮锛氭鏂囧乏涓婅鏈変竴鏁村紶澶х翰鎶藉眽銆?*/
+#file-panel .kb-tree .file-outline-toggle,
+#file-panel .kb-tree .file-outline {
+  display: none;
+}
+
+#file-panel .kb-tree .file-empty {
+  padding: 7px 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* 琛屽熬灏忛挳閲岀殑鍥炬爣锛氭瘮銆?銆嶈交锛屾偓鍋滄墠浜€?*/
+.ws-nav-add svg {
+  flex: none;
+  opacity: 0.7;
+}
+
+.ws-nav-add:hover svg {
+  opacity: 1;
+}
+
+/* 鈹€鈹€ 鍏变韩鐭ヨ瘑搴撻偅涓€鏍忥細鏍囬鍙宠竟閭ｉ + 鈹€鈹€
+/* 鈹€鈹€ 鐭ヨ瘑搴撳鑸灏撅細涓婁紶鎸夐挳 鈹€鈹€
+   鍑爜鍔犲叆璧伴《閮ㄣ€屾坊鍔犮€嶆寜閽紝寮圭獥濉垎浜爜銆?*/
+.ws-nav-row {
+  position: relative;
+  display: flex;
+  /* 璺熷叾瀹冨鑸」涓€鏍峰線鍙抽《鍒伴潰鏉胯竟鐣岋細閫変腑鏃堕偅涓€鏍兼墠杩炲緱鍍忔鏂囩殑绾搞€?*/
+  margin-right: -12px;
+}
+
+.ws-nav-row .ws-nav-item {
+  flex: 1 1 auto;
+  width: auto;
+  /* leave room for the two action buttons on the right */
+  padding-right: 30px;
+}
+
+.ws-nav-row .ws-nav-item.active {
+  width: auto;
+  padding-right: 30px;
+}
+
+/* Row-end action buttons (upload, join-by-code) sit side by side, right-aligned. */
+.ws-nav-actions {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  display: flex;
+  gap: 4px;
+  transform: translateY(-50%);
+}
+
+.ws-nav-actions .ws-nav-add {
+  position: static;
+  transform: none;
+}
+
+
+/* + 鏄繖涓€琛岀殑绗簩涓姩浣滐紝涓嶈兘闀垮緱璺熸爣棰樹竴鏍烽噸锛?   灏忔柟閽€侀€忔槑搴曪紝鍙湪杩欎竴琛屽睍寮€鏃堕鑹叉墠璺熺潃鎻愪笂鏉ャ€?*/
+.ws-nav-add {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ws-nav-add:hover {
+  background: var(--chrome-bg-hover);
+  color: var(--text-color);
+}
+
+.ws-nav-add.on-row {
+  color: var(--text-color);
+}
+
+/* 鏍戣灏鹃偅鎴皬鏍囩锛氳繖涓€琛屾槸璋佺殑銆佹垜鑳戒笉鑳芥敼銆?   瀛楀帇寰楀緢灏忊€斺€斿畠鍙洖绛斻€岀偣寮€涔嬪墠鎯崇煡閬撶殑閭ｄ竴鍙ャ€嶃€?*/
+#file-panel .kb-tree .kb-tree-tag {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--link-color) 28%, transparent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--link-color) 12%, transparent);
+  color: var(--link-color);
+  font-size: 10.5px;
+  line-height: 1.5;
+  opacity: 1;
+}
+
+
+/* 鍏变韩搴撴湁鍒汉鐨勬柊鏀瑰姩銆佽繕娌＄偣寮€鐪嬭繃锛氬悕瀛楀彸涓婅涓€棰楀皬绾㈢偣銆?   灏忓渾鐐瑰彧琛ㄨ揪銆屾湁鏈鏇存柊銆嶏紝涓嶅甫鎶ラ敊璇皵銆?*/
+#file-panel .kb-tree .kb-unseen-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 2px;
+  align-self: flex-start;
+  border-radius: 50%;
+  background: #d43d2a;
+}
+
+/* 鍏变韩搴撹鐨勫皬鍥炬爣锛氫袱涓汉锛岃窡鏂囦欢閭ｆ灇銆屼竴椤电焊銆嶅尯鍒嗗紑銆?*/
+#file-panel .kb-tree .file-entry-icon.shared {
+  opacity: 0.5;
+}
+
+/* 椤舵爮鐨勩€屾垚鍛樸€嶏細鏂囧瓧鎸夐挳锛岃窡鏃佽竟涓ら鍥炬爣閽悓楂樸€?*/
+#titlebar > #kb-people-btn {
+  width: auto;
+  gap: 6px;
+  padding: 0 9px;
+  font-family: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 鈹€鈹€ 娣诲姞鐭ヨ瘑搴撻〉宸插苟杩涗晶鏍忥細杩欎竴椤电殑鍗＄墖鏍峰紡涓€骞堕€€鍦?鈹€鈹€ */
+
+/* 鈹€鈹€ 姝ｆ枃閲岀殑澶х翰 + 搴曢儴鐘舵€佹潯锛堢収椋炰功鐭ヨ瘑搴擄細鐩綍璺熺潃杩欎竴绡囪蛋锛?鈹€鈹€ */
+
+#editor-region {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#editor-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+  overflow: hidden;
+  /* 灏忕數鑴戦拤鍦ㄨ繖鍧楀尯鍩熺殑鍙充笅瑙掞紝瑕侀潬杩欓噷褰撳畾浣嶅熀鍑嗐€?*/
+  position: relative;
+}
+
+#editor-body #editor {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
+/* 澶х翰鏄诞鍦ㄦ鏂囧乏杈圭殑涓€寮犳娊灞夛紝涓嶅崰甯冨眬瀹藉害銆?
+   瀹冨師鏉ユ槸姝ｆ枃宸﹁竟瀹炴墦瀹炵殑涓€鍒楋紙210px锛夛紝涓や釜闂锛?   涓€銆佹鏂囧乏杈硅鎸栨帀涓€鍧楋紝灞忓箷涓婅兘璇荤殑瀹藉害灏戜簡涓ゆ垚锛?   浜屻€侀《鏍忕殑鏍囩鏉′粠鍐呭鍖哄乏杈圭紭寮€濮嬫帓锛岃窡姝ｆ枃鍒楀乏杈圭紭宸簡鏁存暣涓€鍒楋紝
+      娲诲姩鏍囩鐨勭焊鑹叉煴浜庢槸钀藉湪澶х翰涓婏紝鑰屼笉鏄€氬悜姝ｆ枃锛坉esign.md 2.1锛?      娲诲姩鏍囩鏄竴鏁村垪绾歌壊锛屽紑鍙ｉ€氬悜姝ｆ枃锛夈€?
+   鏀规垚娴眰鍚庝袱鏉￠兘瑙ｅ喅锛氭鏂囧乏杈逛笉鍐嶈鎸栵紝鏍囩鏉′笌姝ｆ枃宸﹁竟缂樺ぉ鐒跺榻愩€?*/
+#editor-outline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  width: 240px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 10px 22px;
+  overflow-y: auto;
+  color: var(--text-color);
+  /* 鎶藉眽娴湪姝ｆ枃涓婏紝寰楁湁涓€灞傚簳鑹叉妸瀹冪洊浣忥紝涓嶇劧瀛楀彔瀛椼€?*/
+  background: var(--bg-color);
+  border-right: 1px solid var(--shell-line);
+  /* 鏀惰捣鏉ユ椂婊戝嚭宸﹁竟锛屼笉鐣欏湪閭ｅ効鍗犺绾裤€?*/
+  transform: translateX(-100%);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+#editor-outline.open {
+  transform: translateX(0);
+}
+
+#editor-outline[hidden] {
+  display: none;
+}
+
+#editor-outline-collapse {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+#editor-outline-collapse:hover {
+  color: var(--text-color);
+  background: var(--chrome-bg-hover);
+}
+
+.editor-outline-head {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+#editor-outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#editor-outline-list button {
+  display: block;
+  width: 100%;
+  padding: 3px 6px 3px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+#editor-outline-list button:hover {
+  color: var(--text-color);
+  background: var(--chrome-bg-hover);
+}
+
+.editor-outline-note {
+  padding: 3px 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+/* 姝ｆ枃搴曚笅閭ｄ竴鏉★細璺熻繖涓€绡囨湁鍏崇殑闆堕浂纰庣閮芥敹鍦ㄨ繖鍎裤€?*/
+#editor-statusbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 34px;
+  padding: 0 16px;
+  border-top: 1px solid var(--shell-line);
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+#editor-statusbar .ws-stat {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.02em;
+  cursor: default;
+}
+
+.editor-statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#editor-outline-toggle {
+  padding: 3px 9px;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+#editor-outline-toggle[aria-pressed='true'] {
+  color: var(--text-color);
+  border-color: color-mix(in srgb, var(--text-color) 28%, transparent);
+}
+
+#editor-statusbar .ws-textsize {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+
+#editor-statusbar .ws-textsize-label {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+#editor-statusbar .ws-seg {
+  display: inline-flex;
+  border: 1px solid var(--shell-line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#editor-statusbar .ws-seg button {
+  padding: 3px 9px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+#editor-statusbar .ws-seg button:hover {
+  color: var(--text-color);
+  background: var(--chrome-bg-hover);
+}
+
+
+
+/* 绐勫睆锛氬ぇ绾叉槸娴眰浜嗭紝瀹冧笉鑳芥瘮姝ｆ枃鍖鸿繕瀹解€斺€斿搴﹁窡鐫€瑙嗗彛璧帮紝
+   浣嗙暀鍑烘鏂囩殑涓€鍧楋紝涓嶈鎶藉眽鎶婃暣椤电洊婊°€?*/
+@media (max-width: 900px) {
+  #editor-outline {
+    width: min(240px, 72vw);
+    padding: 10px 8px 16px;
+  }
+}
+
+
+/* 渚ф爮搴曟爮锛堣处鍙?/ 瀛楁暟 / 瀛楀彿 / 鏌ユ壘锛夋暣浣撴惉杩涙鏂囷細杩欓噷鍓╀竴鏉″共鍑€鐨勫鑸€?*/
+#file-panel .ws-foot {
+  display: none;
+}
+
+/* 搴曟爮鎺т欢鍦?34px 鐨勬潯閲岃缂╀竴鍦堬細鍘熸潵鐨勫昂瀵告槸缁欎晶鏍忛偅鍒楀啓鐨勩€?*/
+#editor-statusbar {
+  min-height: 34px;
+  overflow: visible;
+}
+
+#editor-statusbar .ws-stat {
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+#editor-statusbar .ws-textsize {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+#editor-statusbar .ws-textsize-label {
+  font-size: 11px;
+}
+
+#editor-statusbar .ws-seg {
+  border-radius: 6px;
+  background: transparent;
+}
+
+#editor-statusbar .ws-seg button {
+  width: auto;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+
+
+/* 鈹€鈹€ 姝ｆ枃宸﹁竟鐨勫ぇ绾叉娊灞?鈹€鈹€ */
+
+/* 椤朵笂鐨勮繑鍥烇細涓嶆槸鏍囩锛屾槸涓€棰楀畨闈欑殑瀵艰埅閿€?   瀹冨師鏉ュ湪姝ｆ枃宸﹁竟閭ｄ竴鍒楅《涓婏紱閭ｄ竴鍒楃幇鍦ㄦ槸澶х翰鎶藉眽锛?   杩斿洖閿尓鍒伴《鏍忓幓浜嗭紙瑙?index.html锛夈€?*/
+
+/* 澶х翰鏍囬琛岋細宸﹁竟銆屽ぇ绾层€嶏紝鍙宠竟鏀惰捣閿€?*/
+#editor-outline .editor-outline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--shell-line);
+}
+
+#editor-outline .editor-outline-head > span {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+#editor-outline #editor-outline-collapse {
+  position: static;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+#editor-outline #editor-outline-collapse svg {
+  transition: transform 120ms ease;
+}
+
+/* 鎶藉眽鏄粦鍑哄幓鐨勶紝绠ご璺熺潃杞細鏀惰捣鏃舵寚宸︼紙寰€宸︽粦锛夛紝灞曞紑鏃舵寚鍙炽€?*/
+#editor-outline.open #editor-outline-collapse svg {
+  transform: rotate(180deg);
+}
+
+/* 浜у搧鍐呯殑纭妗嗭細鍜屻€岄€€鍑虹櫥褰曘€嶉偅寮犲悓涓€濂楁牱寮忥紝纭畾閿敤涓昏壊銆?*/
+#app-confirm .dialog-actions #app-confirm-ok {
+  border-color: var(--link-color);
+  background: var(--link-color);
+  color: var(--bg-color);
+  font-weight: 500;
+}
+
+#app-confirm .dialog-actions #app-confirm-ok:hover {
+  filter: brightness(0.94);
+}
+
+#app-confirm .dialog-mask {
+  z-index: 60;
+}
+
+/* 鈹€鈹€ 璁剧疆椤碉細Agent 閽ュ寵 鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€ */
+/*
+   褰㈡€佽窡銆屽叾瀹冦€嶉偅涓ゆ潯涓€鑷达紙.main-row锛夛紝鍙槸姣忎竴鎶婇挜鍖欐槸涓€琛屼俊鎭?+ 涓€棰楀悐閿€鎸夐挳銆?   涓嶇敤鍗＄墖缃戞牸锛氶挜鍖欓€氬父鍙湁涓€涓ゆ妸锛岄摵鎴愮綉鏍煎弽鑰岀┖寰楁厡銆?*/
+.agent-key-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agent-key-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--ws-line, rgba(0, 0, 0, 0.08));
+  border-radius: 10px;
+  background: var(--ws-surface, transparent);
+}
+
+.agent-key-row.is-revoked {
+  opacity: 0.5;
+}
+
+.agent-key-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.agent-key-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-key-meta {
+  font-size: 11.5px;
+  color: var(--ws-muted, rgba(0, 0, 0, 0.5));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-key-meta code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+.agent-key-revoke {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ws-line, rgba(0, 0, 0, 0.12));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.agent-key-revoke:hover {
+  border-color: #c0392b;
+  color: #c0392b;
+}
+
+.agent-key-empty {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  color: var(--ws-muted, rgba(0, 0, 0, 0.5));
+}
+
+.agent-key-add {
+  margin-top: 8px;
+}
+
+.agent-key-plus {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--ws-muted, rgba(0, 0, 0, 0.45));
+}
+
+.agent-key-reveal {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--ws-line, rgba(0, 0, 0, 0.18));
+  background: rgba(127, 127, 127, 0.04);
+}
+
+.agent-key-reveal-head {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.agent-key-reveal-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--ws-muted, rgba(0, 0, 0, 0.5));
+}
+
+.agent-key-token {
+  display: block;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ws-code-bg, rgba(0, 0, 0, 0.05));
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  word-break: break-all;
+  user-select: all;
+}
+
+.agent-key-reveal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.agent-key-reveal-actions button,
+.agent-key-form-actions button {
+  padding: 5px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ws-line, rgba(0, 0, 0, 0.14));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.agent-key-primary {
+  border-color: var(--ws-accent, #3b6ea5) !important;
+  color: var(--ws-accent, #3b6ea5) !important;
+}
+
+.agent-key-plain {
+  margin-left: auto;
+}
+
+.agent-key-form {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ws-line, rgba(0, 0, 0, 0.1));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.agent-key-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.agent-key-form label span {
+  color: var(--ws-muted, rgba(0, 0, 0, 0.6));
+}
+
+.agent-key-form input[type='text'] {
+  padding: 6px 8px;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ws-line, rgba(0, 0, 0, 0.14));
+  background: transparent;
+  color: inherit;
+}
+
+.agent-key-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 6px !important;
+}
+
+.agent-key-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* 鈹€鈹€鈹€ 鎴愬憳涓庢潈闄愬脊绐?鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€鈹€
+   涓讳汉閭ｄ竴鍧楋紙妗ｄ綅 + 鍒嗕韩鐮侊級鍜屽悕鍗曢偅鍑犺銆?*/
+#kb-members-dialog .kbm-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+#kb-members-dialog .kbm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(127, 127, 127, 0.16);
+}
+
+#kb-members-dialog .kbm-row:first-child {
+  border-top: 0;
+}
+
+#kb-members-dialog .kbm-who {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+#kb-members-dialog .kbm-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#kb-members-dialog .kbm-mail {
+  font-size: 11px;
+  opacity: 0.55;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#kb-members-dialog .kbm-role {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  background: transparent;
+  color: inherit;
+}
+
+#kb-members-dialog .kbm-kick {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+#kb-members-dialog .kbm-kick:hover {
+  color: #b3261e;
+  border-color: rgba(179, 38, 30, 0.35);
+}
+
+/* .dialog-card select 鍏ㄥ眬鏄?width:100%锛屽湪鎴愬憳琛岄噷浼氭妸鍚嶅瓧鏁村垪鎸ゆ垚 0 瀹姐€?   杩欎竴琛屾槸銆屼汉 + 妗ｄ綅 + 鎸夐挳銆嶄笁浠跺苟鎺掞紝涓嬫媺妗嗗繀椤诲畾瀹姐€?*/
+#kb-members-dialog .kbm-role {
+  width: 108px;
+  flex: 0 0 auto;
+}
+
+#kb-members-dialog .kbm-who {
+  flex: 1 1 0;
+}
+
+#kb-members-dialog .kbm-kick {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* 鈹€鈹€ 鐢ㄥ垎浜爜鍔犲叆 鈹€鈹€ */
+
+#kb-create-dialog .kb-create-row input {
+  margin-top: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+#kb-create-dialog .dialog-error {
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--danger-color, #b5453a) 10%, transparent);
+  color: var(--text-color);
+  font-size: 12.5px;
+}
+
+#kb-create-dialog .dialog-error[hidden] {
+  display: none;
+}
+
+/* 鈹€鈹€ 鎴愬憳涓庢潈闄愶細涓讳汉閭ｄ竴鍧?鈹€鈹€ */
+
+#kb-members-dialog .kbm-tools {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(127, 127, 127, 0.16);
+}
+
+#kb-members-dialog .kbm-code-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#kb-members-dialog .kbm-code-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+#kb-members-dialog .kbm-code-row button {
+  flex: none;
+  padding: 0 12px;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#kb-members-dialog .kbm-code-row button:hover {
+  border-color: rgba(127, 127, 127, 0.55);
+}
+
+#kb-members-dialog #kbm-myrole {
+  margin-top: 14px;
+}
+
+/* 鏀惰捣鐨勯偅鍑犻鍔ㄤ綔鎸夐挳涓嶈兘琚?.dialog-actions 鐨?flex 鎷夊洖鏉ュ崰浣嶃€?*/
+#kb-members-dialog .dialog-actions button[hidden] {
+  display: none;
+}
+
+#kb-members-dialog .dialog-actions #kbm-revoke {
+  color: #b3261e;
+  border-color: rgba(179, 38, 30, 0.35);
+}
+
+#kb-members-dialog .dialog-actions #kbm-revoke.confirm {
+  border-color: #b3261e;
+  background: rgba(179, 38, 30, 0.08);
+}
+
+/* 鈹€鈹€ 璁剧疆椤碉細蹇嵎閿鏄?鈹€鈹€ */
+
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--shell-line) 60%, transparent);
+  font-size: 13px;
+}
+
+.shortcut-row:last-child {
+  border-bottom: none;
+}
+
+.shortcut-label {
+  color: var(--text-color);
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.shortcut-keys kbd {
+  min-width: 20px;
+  padding: 2px 6px;
+  border: 1px solid var(--shell-line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text-color) 5%, transparent);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: center;
+}
+
+.shortcut-sep {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.shortcut-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+button.shortcut-keys {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+}
+
+button.shortcut-keys:hover kbd {
+  border-color: var(--text-muted);
+}
+
+button.shortcut-keys.recording {
+  outline: 1px dashed var(--text-muted);
+  border-radius: 6px;
+}
+
+button.shortcut-keys kbd.conflict {
+  color: #b3261e;
+  border-color: #b3261e;
+  min-width: auto;
+  white-space: nowrap;
+}
+
+.shortcut-row.modified .shortcut-label::after {
+  content: '路';
+  margin-left: 4px;
+  color: var(--text-muted);
+}
+
+.shortcut-reset {
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.shortcut-reset:hover {
+  color: var(--text-color);
+  background: color-mix(in srgb, var(--text-color) 8%, transparent);
+}
+
+.shortcut-footer {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.shortcut-reset-all {
+  border: 1px solid var(--shell-line);
+  background: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+
+.shortcut-reset-all:hover {
+  color: var(--text-color);
+  border-color: var(--text-muted);
+}
+
+/* 鏈繚瀛樺皬鐐癸細璺熷湪鍚嶅瓧鍚庨潰锛屼笉鍘嬪湪鍥炬爣涓娿€?*/
+#titlebar #tab-bar .tab-entry.dirty::before {
+  order: 1;
+  margin: 0 2px 0 -2px;
+}
+
+/* 鈹€鈹€ 鍓嶇紑鍒嗙粍锛氬彲鎶樺彔鐨勭洰褰曞垎缁?鈹€鈹€ */
+
+#file-panel .kb-tree .group-row {
+  margin: 2px 0 1px;
+}
+
+#file-panel .kb-tree .group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 7px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary, var(--text-color));
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+#file-panel .kb-tree .group-header:hover {
+  background: var(--chrome-bg-hover);
+}
+
+#file-panel .kb-tree .group-chevron {
+  flex: none;
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: transform 0.12s;
+}
+
+#file-panel .kb-tree .group-chevron svg {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+#file-panel .kb-tree .group-row.collapsed .group-chevron {
+  transform: rotate(-90deg);
+}
+
+#file-panel .kb-tree .group-icon {
+  flex: none;
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+#file-panel .kb-tree .group-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+#file-panel .kb-tree .group-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#file-panel .kb-tree .group-count {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+#file-panel .kb-tree .group-children {
+  margin: 0;
+  padding: 0 0 0 10px;
+  list-style: none;
+}
+
+#file-panel .kb-tree .group-row.collapsed .group-children {
+  display: none;
+}

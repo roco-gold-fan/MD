@@ -10,7 +10,7 @@
 
 import { EditorState, Compartment, type Extension } from '@codemirror/state'
 import { history, historyKeymap, defaultKeymap, indentWithTab } from '@codemirror/commands'
-import { commonmarkLanguage, markdown } from '@codemirror/lang-markdown'
+import { commonmarkLanguage } from '@codemirror/lang-markdown'
 import { GFM, type MarkdownParser } from '@lezer/markdown'
 import { languages } from '@codemirror/language-data'
 import { indentOnInput, bracketMatching, syntaxHighlighting, Language } from '@codemirror/language'
@@ -18,34 +18,25 @@ import { keymap } from '@codemirror/view'
 import { markdownHighlightStyle } from './source-theme'
 import { frontmatterRange } from './math-scan'
 import { renumberLists } from './list-renumber'
+import { languageSupportFor } from './document-language'
 
 /** 可编辑性放在一个 compartment 里，方便运行时切换而不重建编辑器。 */
 export const editableCompartment = new Compartment()
 
 /**
- * 基准语法：CommonMark 加 GFM，就这些。
+ * 语言支持放在一个 compartment 里：换文件时切换，不用重建编辑器。
  *
- * 为什么不用 `@codemirror/lang-markdown` 直接给的 `markdownLanguage`：它比 GFM 还多
- * 带三个扩展（Subscript、Superscript、Emoji），而这三个节点这个软件一个都不渲染，
- * 多出来的只有副作用。Emoji 最典型：它把「冒号 + 数字 + 冒号」也当短代码，于是时间
- * 轴里的 `00:00:17` 中间那段被语法着色当成字符字面量，而 character 是 string 的子
- * 标签，正好命中代码块里那条 string 着色规则，于是时间戳中间绿了一段。
+ * 为什么需要切换：编辑器不只编辑 markdown。JSON、HTML 这些格式也存得进来，
+ * 但它们**不能**套 markdown 的解析器（markdown 装饰层靠 markdown 语法树工作，
+ * 拿它解析 JSON 会把 JSON 认成「段落 + 链接」，解析 HTML 会把整份文件认成一个
+ * HTMLBlock 然后画成一个 widget——用户看到的就不是自己写的代码了）。
  *
- * 保留 GFM，因为表格、删除线、任务列表、裸链接都是要渲染的。
+ * 所以每种格式各有自己的语言支持，换文件时换掉这一个 compartment。
  */
-const markdownParser: MarkdownParser = (commonmarkLanguage.parser as MarkdownParser).configure([GFM])
-
-const markdownBase = new Language(
-  commonmarkLanguage.data,
-  // `Language` 只把 parser 当 CodeMirror 自己的 Parser 接口看，不带 configure；
-  // 实际对象是 @lezer/markdown 的 MarkdownParser，上一层扩展要在这里换掉。
-  markdownParser,
-  [],
-  'markdown'
-)
+export const languageCompartment = new Compartment()
 
 /** 这份 parser 也拿给 list-renumber 用：它要单独解析改动所在的那一段。 */
-export { markdownParser }
+export { markdownParser } from './document-language'
 
 /**
  * 状态层的扩展集合：语言解析、语法高亮、撤销栈、缩进、快捷键。
@@ -63,8 +54,9 @@ export function stateExtensions(): Extension {
     // 增删有序列表项时把序号排一遍（见 list-renumber.ts）。它是**写文件**的一层，
     // 所以只认用户自己的编辑，打开文件、外部写入、导出都不碰。
     renumberLists,
-    // markdown 语言支持 + 语法高亮（颜色走 CSS 变量，深浅主题自动跟随）
-    markdown({ base: markdownBase, codeLanguages: languages, addKeymap: false }),
+    // 语言支持放在 compartment 里，换文件时换掉这一段即可，不必重建编辑器。
+    // 默认是 markdown：桌面端一直编辑 markdown，网页版的第一个文件通常也是。
+    languageCompartment.of(languageSupportFor('.md')),
     syntaxHighlighting(markdownHighlightStyle),
     // 这里**不装** `searchKeymap`：它会绑 Cmd+F 打开 CodeMirror 自带的那块检索面板，
     // 那块面板只有英文、也不跟主题走，和我们自己的检索面板（有中英文、按主题上色）撞在

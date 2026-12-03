@@ -92,6 +92,13 @@ function inlineHTML(node: Node): string {
   if (classes.contains('cm-md-footnote-ref')) {
     return `<sup>${escapeText(node.textContent ?? '')}</sup>`
   }
+  if (classes.contains('cm-md-anchor')) {
+    // 锚点标记 `{#要点}` 在导出的文档里不该是这段字：它该是一个真的锚点，
+    // 让 `href="#要点"` 能跳过去。空 <a id> 在 HTML5 里是合法的行内锚点。
+    const id = (node.textContent ?? '').replace(/^\{#/, '').replace(/\}$/, '').trim()
+    if (!id) return ''
+    return `<a id="${escapeAttribute(id)}"></a>`
+  }
   // 公式（KaTeX）、mermaid 图、图片：它们已经是能独立成立的 HTML，原样带走
   if (classes.contains('cm-md-math') || classes.contains('cm-md-mermaid')) {
     return node.innerHTML

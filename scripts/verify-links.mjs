@@ -26,11 +26,12 @@ const MOD = process.platform === 'darwin' ? 4 : 2
 const MOD_LABEL = process.platform === 'darwin' ? 'Cmd' : 'Ctrl'
 
 async function unitChecks() {
-  for (const [name, entry] of [['paths', 'src/main/markdown-link.ts'], ['headings', 'src/renderer/editor/heading-anchor.ts']]) {
+  for (const [name, entry] of [['paths', 'src/main/markdown-link.ts'], ['headings', 'src/renderer/editor/heading-anchor.ts'], ['anchors', 'src/renderer/editor/block-anchor.ts']]) {
     await build({ entryPoints: [join(ROOT, entry)], bundle: true, platform: 'node', format: 'cjs', outfile: join(WORK, `${name}.cjs`) })
   }
   const { resolveMarkdownLink } = require(join(WORK, 'paths.cjs'))
   const { headingAnchorLine } = require(join(WORK, 'headings.cjs'))
+  const { anchorDefinitions, anchorLine, anchorParagraphRange, isValidAnchorId, suggestAnchorId, anchorAtLine, referenceableAnchors, lineOfCaret } = require(join(WORK, 'anchors.cjs'))
   const source = join(WORK, 'notes', 'source.md')
   for (const [href, expected] of [
     ['01-索引.md', join(WORK, 'notes', '01-索引.md')],
@@ -81,7 +82,12 @@ async function unitChecks() {
   // Verify tableCellStart (supports indented & unbordered tables, #153)
   const editorCode = readFileSync(join(ROOT, 'src/renderer/editor/editor.ts'), 'utf8')
   const tStart = editorCode.indexOf('function tableCellStart(')
-  const tEnd = editorCode.indexOf('\n}\n', tStart) + 3
+  // The repo stores LF but core.autocrlf=true makes the working copy CRLF on
+  // Windows, so '\n}\n' finds nothing there and the slice comes out empty.
+  // Match the line ending that is actually in the file.
+  const tEnd = (editorCode.indexOf('\n}\n', tStart) >= 0
+    ? editorCode.indexOf('\n}\n', tStart)
+    : editorCode.indexOf('\r\n}\r\n', tStart)) + 3
   const { code: compiledTableCell } = await transform(editorCode.slice(tStart, tEnd), { loader: 'ts' })
   const tableContext = {}
   vm.runInNewContext(compiledTableCell, tableContext)
@@ -126,6 +132,95 @@ async function unitChecks() {
     ])
     assert.equal(res, '<pre><code>const a = 1;\nconst b = 2;</code></pre>')
   })
+
+  // --- Paragraph anchors ({#id}) ---
+  const anchorMd = [
+    '这是第一段。{#要点}',      // line 0
+    '',                         // line 1
+    '这是第二段。',             // line 2
+    '看这段[要点](#要点)。',    // line 3
+    '',                         // line 4
+    '重复的名字 {#同名}',       // line 5
+    '重复的名字 {#同名}',       // line 6
+    '',                         // line 7
+    '## 标题',                  // line 8
+  ].join('\n')
+  check('anchor definition found', () => {
+    const defs = anchorDefinitions(anchorMd)
+    assert.equal(defs.get('要点').line, 0)
+    assert.equal(defs.get('要点').preview, '这是第一段。')
+    assert.equal(defs.get('同名').line, 5)
+  })
+  check('anchor keeps file order', () => {
+    assert.deepEqual([...anchorDefinitions(anchorMd).keys()], ['要点', '同名'])
+  })
+  check('duplicate anchor takes the first', () => assert.equal(anchorLine(anchorMd, '同名'), 5))
+  check('anchor line lookup', () => {
+    assert.equal(anchorLine(anchorMd, '要点'), 0)
+    assert.equal(anchorLine(anchorMd, '不存在'), null)
+  })
+  check('anchor percent-encoded lookup', () => assert.equal(anchorLine(anchorMd, '%E8%A6%81%E7%82%B9'), 0))
+  check('paragraph range ends before the marker', () => {
+    const range = anchorParagraphRange(anchorMd, '要点')
+    assert.equal(anchorMd.slice(range.from, range.to), '这是第一段。')
+  })
+  check('invalid anchor ids rejected', () => {
+    for (const id of ['', 'a b', 'a#b', 'a{b']) assert.equal(isValidAnchorId(id), false)
+    assert.equal(isValidAnchorId('要点-1'), true)
+  })
+  check('anchor name never collides', () => {
+    const taken = anchorDefinitions('已有 {#已有}')
+    assert.equal(suggestAnchorId('已有 {#已有}', '已有'), '已有')
+    assert.equal(taken.has('已有'), true)
+  })
+  check('suggested name comes from the text', () => {
+    const id = suggestAnchorId('这是一段需要被引用的话')
+    assert.equal(id, '这是一段需要被引用的话'.slice(0, 8))
+  })
+  check('marker in the middle of a line is not an anchor', () => {
+    // `{#id}` 只在行尾才算定义：出现在句子中间是普通的字。
+    assert.equal(anchorDefinitions('文字 {#id} 还在后面').size, 0)
+  })
+  check('code fence content is still scanned as text', () => {
+    // 文本扫描不认代码围栏：围栏里的 `{#id}` 也会被当成定义。
+    // 这与脚注的取舍一致（footnotes.ts 同样不认围栏），所以这里断言现状而不是理想。
+    assert.equal(anchorDefinitions('```\n代码 {#x}\n```').size, 1)
+  })
+  // 「放置链接」列的是**别处**的锚点：光标在 B 段，目标是 A 段的锚点（2026-11-05）。
+  check('anchor at line finds the marker on that line', () => {
+    const hit = anchorAtLine(anchorMd, 0)
+    assert.equal(hit?.id, '要点')
+    assert.equal(hit?.preview, '这是第一段。')
+  })
+  check('anchor at line ignores lines without a marker', () => {
+    assert.equal(anchorAtLine(anchorMd, 2), null)   // 「这是第二段。」没有标记
+    assert.equal(anchorAtLine(anchorMd, 1), null)   // 空行
+    assert.equal(anchorAtLine(anchorMd, 99), null)  // 越界
+  })
+  check('anchor at line takes the first marker on that line', () => {
+    assert.equal(anchorAtLine('重复的名字 {#同名}', 0)?.id, '同名')
+  })
+  check('可引用的锚点排除光标所在那一段', () => {
+    // 光标在第 0 行（要点）：能引用的是第 5 行的「同名」
+    const refs = referenceableAnchors(anchorMd, 0)
+    assert.deepEqual(refs.map(r => r.id), ['同名'])
+  })
+  check('可引用的锚点在光标所在行之外时列出全部', () => {
+    // 光标在第 2 行（没有锚点那一行）：两个都能引用
+    const refs = referenceableAnchors(anchorMd, 2)
+    assert.deepEqual(refs.map(r => r.id), ['要点', '同名'])
+  })
+  check('可引用的锚点带行号与摘要', () => {
+    const refs = referenceableAnchors(anchorMd, 2)
+    assert.equal(refs[0].line, 0)
+    assert.equal(refs[0].preview, '这是第一段。')
+  })
+  check('光标行号按偏移算', () => {
+    assert.equal(lineOfCaret('a\nb\nc', 0), 0)
+    assert.equal(lineOfCaret('a\nb\nc', 1), 0)
+    assert.equal(lineOfCaret('a\nb\nc', 2), 1)
+    assert.equal(lineOfCaret('a\nb\nc', 4), 2)
+  })
 }
 
 async function connect(port) {
@@ -164,6 +259,7 @@ async function runtimeChecks() {
   for (const dir of [notes, join(notes, 'child'), home, profile]) mkdirSync(dir, { recursive: true })
   const source = join(notes, 'source.md'), target = join(notes, '中文 空格.md'), childFile = join(notes, 'child', 'child.md')
   const lineFile = join(notes, 'lines.md'), largeFile = join(notes, 'large.md')
+  const anchorFile = join(notes, 'anchors.md')
   const lineText = ['---', 'title: Lines', '---', ...Array.from({ length: 143 }, (_, i) => `Paragraph ${i}.`), 'LINE_147_TARGET', 'Last line.'].join('\r\n')
   const largeText = [...Array.from({ length: 146 }, () => 'Long wrapped paragraph. '.repeat(180)), 'LARGE_147_TARGET', 'Last line.'].join('\n')
   const targetText = '# Destination\n\n' + 'Paragraph.\n\n'.repeat(100) + '## 目标标题\n\nTail.\n'
@@ -172,7 +268,10 @@ async function runtimeChecks() {
     `[File URL](${pathToFileURL(target).href})\n\n[网页](https://example.com)\n\n[缺失](missing.md)\n\n[文内](#source)\n`
   writeFileSync(source, sourceText); writeFileSync(target, targetText); writeFileSync(childFile, '# Child\n\n[上级](../source.md)\n')
   writeFileSync(lineFile, lineText); writeFileSync(largeFile, largeText)
-  const before = new Map([source, target, childFile, lineFile, largeFile].map(file => [file, { bytes: readFileSync(file), mtime: statSync(file).mtimeMs }]))
+  // 锚点文档：两个锚点，分处两段。
+  const anchorText = '# 锚点测试\n\n第一段。{#要点}\n\n第二段。{#要点二}\n\n看这段[要点](#要点)。\n'
+  writeFileSync(anchorFile, anchorText)
+  const before = new Map([source, target, childFile, lineFile, largeFile, anchorFile].map(file => [file, { bytes: readFileSync(file), mtime: statSync(file).mtimeMs }]))
   const events = join(WORK, 'events.jsonl'), harness = join(WORK, 'main.cjs')
   const port = 18000 + Math.floor(Math.random() * 2000)
   // Stub only OS browser launching/error dialogs; real IPC, file IO and tab UI run.
@@ -250,6 +349,115 @@ async function runtimeChecks() {
     await openSource(); await click('文内', 0)
     await wait(`!!document.querySelector('.cm-md-jump-flash')`, 'in-document heading')
     check('in-document anchor', () => {})
+
+    // ─── 段落锚点的渲染与导出 ──────────────────────────────────────────────
+    //
+    // 两条纪律（2026-11-05）：
+    // 1. `{#id}` 是给机器看的标记，渲染时看不见。
+    // 2. 导出的 HTML 里它仍要变成真正的 `<a id="…">`，否则链接跳不过去。
+    //    这两条互相牵制：标记必须留在 DOM 里（导出从渲染后的 DOM 读），
+    //    只是不能被看见。
+    await evaluate(`window.electronAPI.openExternal(${JSON.stringify(anchorFile)})`)
+    await wait(`document.title==='anchors.md'`, 'anchor document loaded')
+    await sleep(300)
+    const anchorView = await evaluate(`(() => {
+      const marks = [...document.querySelectorAll('#editor .cm-md-anchor')]
+      const shown = marks.filter(el => getComputedStyle(el).display !== 'none')
+      return {
+        total: marks.length,
+        visible: shown.length,
+        // 看不见的那两个，节点还在 DOM 里（导出的前提）
+        inDom: marks.map(el => el.textContent),
+        // 光标不在标记上时，一段正文也不该有标记露出来
+        bodyText: document.querySelector('#editor .cm-content').textContent.includes('{#要点}')
+      }
+    })()`)
+    check('锚点标记渲染时看不见', () => {
+      assert.equal(anchorView.total, 2)
+      assert.equal(anchorView.visible, 0)
+    }, JSON.stringify(anchorView))
+    check('看不见的标记仍在 DOM 里（导出靠它）', () => {
+      assert.deepEqual(anchorView.inDom, ['{#要点}', '{#要点二}'])
+    }, JSON.stringify(anchorView))
+
+    const anchorExport = await evaluate(`(() => {
+      const out = window.__colamdExportDocumentHTML ? window.__colamdExportDocumentHTML() : ''
+      const root = document.createElement('div'); root.innerHTML = out
+      return {
+        html: out,
+        ids: [...root.querySelectorAll('a[id]')].map(a => a.getAttribute('id')),
+        // 标记本身不该作为文字出现在导出的正文里
+        leaked: root.textContent.includes('{#')
+      }
+    })()`)
+    check('导出的 HTML 里有真正的行内锚点', () => {
+      assert.deepEqual(anchorExport.ids, ['要点', '要点二'])
+    }, JSON.stringify(anchorExport.ids))
+    check('导出的正文不漏出标记文字', () => assert.equal(anchorExport.leaked, false), anchorExport.html)
+
+    // 光标落到标记所在那一行时，标记要露出来（用户得能看见自己写了什么）。
+    const anchorActive = await evaluate(`(() => {
+      const view = document.querySelector('#editor .cm-content').cmTile.root.view
+      const text = view.state.doc.toString()
+      const at = text.indexOf('{#要点}')
+      view.dispatch({ selection: { anchor: at, head: at + 2 } })
+      view.focus()
+      return new Promise(resolve => setTimeout(() => {
+        const shown = [...document.querySelectorAll('#editor .cm-md-anchor')]
+          .filter(el => getComputedStyle(el).display !== 'none')
+        resolve({ visible: shown.length, texts: shown.map(el => el.textContent) })
+      }, 150))
+    })()`)
+    check('光标落在标记上时标记露出来', () => {
+      assert.equal(anchorActive.visible, 1)
+      assert.equal(anchorActive.texts[0], '{#要点}')
+    }, JSON.stringify(anchorActive))
+
+    // 「放置链接」列的是**别处**的锚点：光标在 B 段，目标是 A 段的锚点。
+    // 光标自己这一段的锚点要排除（自己引用自己没意义）。
+    //
+    // 右键要落在**那一段上**（2026-11-12 修）：右键时编辑器会把光标挪到
+    // 被点的位置（这是有意的，见 placeCaretAtContextMenu），所以坐标必须是
+    // 那一段的真实位置。以前这里用的是固定偏移（rect.x+40, rect.y+40），
+    // 那个点落在标题行上，光标被挪去了标题行，于是「第一段」不再是光标
+    // 所在那一段——断言失败的原因是坐标过期，不是功能坏了。
+    const anchorMenu = await evaluate(`(() => {
+      const view = document.querySelector('#editor .cm-content').cmTile.root.view
+      const text = view.state.doc.toString()
+      // 光标放在「第一段。{#要点}」这一行
+      const at = text.indexOf('{#要点}')
+      view.dispatch({ selection: { anchor: at, head: at + 2 } })
+      view.focus()
+      // 在这一段的真实位置上右键（不是固定偏移）
+      const coords = view.coordsAtPos(at)
+      const el = document.elementFromPoint(coords.left, coords.bottom - 4) || view.contentDOM
+      el.dispatchEvent(new MouseEvent('contextmenu', {
+        bubbles: true, cancelable: true, clientX: coords.left, clientY: coords.bottom - 4, button: 2
+      }))
+      return new Promise(resolve => setTimeout(() => {
+        const menu = document.querySelector('.anchor-menu')
+        const items = menu && !menu.hidden
+          ? [...menu.querySelectorAll('button')].map(b => b.textContent.trim())
+          : []
+        const head = view.state.selection.main.head
+        resolve({
+          items,
+          title: menu?.querySelector('.anchor-menu-title')?.textContent ?? null,
+          caretLine: view.state.doc.lineAt(head).text
+        })
+      }, 250))
+    })()`)
+    check('放置链接列出别处的锚点，排除自己这一段', () => {
+      // 「第二段。{#要点二}」在别处，应该能被引用
+      assert.equal(anchorMenu.items.some(t => t.includes('#要点二')), true, JSON.stringify(anchorMenu.items))
+      // 「第一段。{#要点}」就是光标所在这一段，不该出现在「放置链接」里
+      const selfItems = anchorMenu.items.filter(t => t.includes('#要点') && !t.includes('#要点二'))
+      assert.equal(selfItems.length, 0, JSON.stringify(anchorMenu.items))
+    })
+    check('右键把光标放在被点的那一段', () => {
+      assert.equal(anchorMenu.caretLine.includes('第一段'), true, JSON.stringify(anchorMenu))
+    })
+
     for (const [file, old] of before) check(`navigation preserves ${fileURLToPath(pathToFileURL(file)).split(/[\\/]/).pop()}`, () => {
       assert.deepEqual(readFileSync(file), old.bytes); assert.equal(statSync(file).mtimeMs, old.mtime)
     })

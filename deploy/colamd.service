@@ -1,0 +1,34 @@
+[Unit]
+Description=MingYingKaiWu web server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=colamd
+Group=colamd
+WorkingDirectory=/opt/colamd
+EnvironmentFile=/etc/colamd/env
+# 直接用系统 node 20.20.2 下的 tsx，不引入第二份 node。
+ExecStart=/opt/colamd/node_modules/.bin/tsx src/server/index.ts
+Restart=on-failure
+RestartSec=5
+
+# 服务端收到 SIGTERM 会先关 WebSocket、再让 PGlite 落盘（index.ts 的 shutdown）。
+# 给足 90 秒，超时被 SIGKILL 会打坏 PGlite 数据目录。
+KillSignal=SIGTERM
+TimeoutStopSec=90
+
+# 资源上限：再忙也不抢光大梦的 CPU/内存。
+MemoryMax=2G
+CPUQuota=200%
+
+# 安全收紧：只读系统、私有 /tmp、禁止提权；只放行数据目录可写。
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/colamd
+
+[Install]
+WantedBy=multi-user.target

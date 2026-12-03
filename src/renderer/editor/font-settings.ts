@@ -1,4 +1,5 @@
 import { isChinese } from '../ui-language'
+import { listSystemFonts, syncEditorFont } from '../platform'
 
 // Layering: user preference > theme > built-in defaults. Themes keep their own
 // font rules; a body class + CSS variables override only the editor prose and
@@ -55,7 +56,7 @@ export function persistEditorFont(prefs: EditorFontPrefs): void {
   localStorage.setItem(STORE_KEY, JSON.stringify(prefs))
   applyEditorFont(prefs)
   // Let other windows pick the change up too (they apply it idempotently).
-  window.electronAPI?.setEditorFont?.(prefs)
+  syncEditorFont(prefs)
 }
 
 // ⌘+ / ⌘- 调的是**正文字号**，不是整页缩放。
@@ -83,7 +84,7 @@ export function stepEditorFontSize(delta: number): void {
 export function clearEditorFont(): void {
   localStorage.removeItem(STORE_KEY)
   applyEditorFont(null)
-  window.electronAPI?.setEditorFont?.({ family: '', size: 0 })
+  syncEditorFont({ family: '', size: 0 })
 }
 
 /** ⌘0：只把字号恢复成主题的默认值，用户自己挑过的字体族留着。 */
@@ -135,7 +136,9 @@ export function showFontSettingsModal(): void {
   fontList.className = 'font-modal-list'
   fontList.style.display = 'none'
   let fontNames: string[] = []
-  void window.electronAPI.listSystemFonts?.().then((fonts) => {
+  void listSystemFonts().then((fonts) => {
+    // 网页版枚举不到系统字体（浏览器没有这个 API），列表会是空的。
+    // 空的也挺好：用户仍然可以手输字体名，只是不给候选。
     if (!fonts.length) return
     fontNames = fonts
     if (document.activeElement === familyInput) renderFontList(familyInput.value)

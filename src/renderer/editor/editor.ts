@@ -19,7 +19,11 @@ import { renderWholeDocument, restoreViewport } from '../print-layout'
 import { headingFlashEffect, setCleanExport as setCleanExportEffect, setDocumentFileUrlEffect, primeDocumentFileUrl } from './live-preview'
 import { runFormatCommand as runFormat, type FormatCommandId } from './format-commands'
 import { isChinese } from '../ui-language'
+import { openExternal, openLocalDocument, openDocumentById, openShareLink } from '../platform'
 import { headingAnchorLine } from './heading-anchor'
+import { anchorParagraphRange, anchorDefinitions, anchorIds, suggestAnchorId, isValidAnchorId } from './block-anchor'
+import { documentIdOf, isDocumentLink, shareCodeOf } from './document-link'
+import { showAnchorMenu } from './anchor-menu'
 import { isDiagramZoomed } from './mermaid-bridge'
 
 // katex 的样式表仍要引，公式 widget 里渲出来的 HTML 靠它排版。
@@ -30,6 +34,38 @@ import 'katex/dist/katex.min.css'
 export function jumpToHeading(fragment: string): void {
   const line = headingAnchorLine(getMarkdown(), fragment)
   if (line !== null) jumpToLine(line)
+}
+
+// --- 段落锚点（`{#id}` 定义，跨文档也能跳）---
+
+/**
+ * 跳到文档里的一个锚点。
+ *
+ * 锚点有两种：标题（`# 标题`）和段落标记（`{#id}`）。用户敲 `#某个名字` 时，
+ * 两种都有可能，所以先查标题，查不到再查段落锚点。
+ *
+ * 段落锚点命中时把光标落在那一段的**起点**（不是标记所在处）：
+ * 落点是内容的起点，闪一下的时候用户看到的是「那段话」，不是「那个小标记」。
+ */
+export function jumpToAnchor(fragment: string): void {
+  const markdown = getMarkdown()
+  const headingLine = headingAnchorLine(markdown, fragment)
+  if (headingLine !== null) {
+    jumpToLine(headingLine)
+    return
+  }
+  const range = anchorParagraphRange(markdown, fragment)
+  if (!range) return
+  const view = handle?.getView()
+  if (!view) return
+  const target = view.state.doc.lineAt(range.from)
+  view.dispatch({
+    selection: { anchor: target.from },
+    effects: EditorView.scrollIntoView(target.from, { y: 'start', yMargin: 24 }),
+    scrollIntoView: false,
+  })
+  view.focus()
+  flashLine(view, target.from, target.to)
 }
 
 // --- 标题跳转的落点反馈（见 #64）---
@@ -128,24 +164,57 @@ export function runFormatCommand(id: FormatCommandId): void {
 let handle: EditorHandle | null = null
 
 function defaultContent(): string {
-  return isChinese() ? '# **欢迎使用 ColaMD**\n\n开始写作...\n' : '# **Welcome to ColaMD**\n\nStart typing here...\n'
+  return isChinese() ? '# **欢迎使用明应开物**\n\n开始写作...\n' : '# **Welcome to 明应开物**\n\nStart typing here...\n'
+}
+
+/** 建编辑器时的可选项。 */
+export interface CreateEditorOptions {
+  /**
+   * 初始文本。省略时用默认的欢迎内容（桌面端的行为）。
+   *
+   * 网页版传空串：那里「没有打开文档」是常态，不该凭空塞一段欢迎内容。
+   */
+  doc?: string
+  /** 空文档时显示的占位提示。 */
+  placeholder?: string
+  /**
+   * 初始是否可编辑。默认 true。
+   *
+   * 网页版建编辑器时传 false：那时还没有打开任何文档，
+   * 打字存不下去。等真开了文档再解锁。
+   */
+  editable?: boolean
 }
 
 export async function createEditor(
   rootId: string,
   onChange?: (markdown: string) => void,
-  onDocumentChange?: () => void
+  onDocumentChange?: () => void,
+  options: CreateEditorOptions = {}
 ): Promise<EditorHandle> {
   const root = document.getElementById(rootId)
   if (!root) throw new Error(`Element #${rootId} not found`)
 
+  // 已经有编辑器了：先把它销毁再建新的。
+  //
+  // 为什么必须销毁：`new EditorView({ parent })` 只会往容器里**追加**，
+  // 旧的 DOM 留在那儿。于是页面上有两个编辑器，事件监听器绑在旧的那个上，
+  // 而 `handle` 指向新的——菜单、查找面板这些读 `handle` 的功能对着新编辑器，
+  // 绑在旧 DOM 上的监听器却对着旧编辑器，两边说的不是一回事。
+  //
+  // 什么时候会走到这里：网页版登录成功后 `enterApp()` 建一次，
+  // 而页面上已有会话时 `boot()` 也会 `enterApp()` 一次；用户在这中间又注册一次，
+  // 就进第二次。桌面端只建一次，不受影响。
+  handle?.destroy()
+
   handle = createEditorCore(root, {
-    doc: defaultContent(),
+    doc: options.doc ?? defaultContent(),
     onChange: (text) => {
       onChange?.(text)
       onDocumentChange?.()
     },
-    editable: true,
+    editable: options.editable ?? true,
+    ...(options.placeholder ? { placeholder: options.placeholder } : {})
   })
 
   // 装饰层已经在创建编辑器时就装好了（见 core.ts 的 livePreview）。
@@ -200,7 +269,7 @@ function installEditorInteractions(root: HTMLElement, view: EditorView): void {
       if (!href || !href.startsWith('#')) return
       e.preventDefault()
       e.stopPropagation()
-      jumpToHeading(href.slice(1))
+      jumpToAnchor(href.slice(1))
     },
     true,
   )
@@ -212,8 +281,55 @@ function installEditorInteractions(root: HTMLElement, view: EditorView): void {
     if (href && !href.startsWith('#')) {
       e.preventDefault()
       e.stopPropagation()
-      window.electronAPI.openExternal(href)
+      openExternal(href)
     }
+  }, true)
+
+  // 左键点本地 Markdown 链接：在编辑器里打开它，并跳到它带的锚点。
+  //
+  // 「本地」指以 .md 结尾的相对路径。外部链接（http/https）还是交给浏览器，
+  // 这一条只管自己知识库里的文档。
+  root.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey) return
+    const href = linkHrefOf(e.target)
+    if (!href || href.startsWith('#')) return
+    if (!/^[^?#:]+\.(md|markdown|mdown|mkd)([#?].*)?$/i.test(href)) return
+    e.preventDefault()
+    e.stopPropagation()
+    const hash = href.indexOf('#')
+    const fragment = hash < 0 ? '' : href.slice(hash + 1)
+    const path = hash < 0 ? href : href.slice(0, hash)
+    if (!openLocalDocument(path, fragment)) openExternal(href)
+  }, true)
+
+  // 左键点文档链接（`/d/<文档 id>`）：打开那篇文档。
+  //
+  // 放在本地文件链接那条之后：两者都是站内跳转，但文档链接按 id 寻址，
+  // 不依赖路径——文档改过名也照样跳得过去。
+  root.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey) return
+    const href = linkHrefOf(e.target)
+    if (!href) return
+    const id = documentIdOf(href)
+    if (!id) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (!openDocumentById(id)) openExternal(href)
+  }, true)
+
+  // 左键点分享链接（`/s/<分享码>`）：网页版在应用内打开那篇文档。
+  //
+  // 这条排在文档链接之后：两者都是站内跳转，但分享链接认的是分享码，
+  // 读者手上只有码，不一定有文档 id。桌面端没有分享体系，退回浏览器打开。
+  root.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey) return
+    const href = linkHrefOf(e.target)
+    if (!href) return
+    const code = shareCodeOf(href)
+    if (!code) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (!openShareLink(code)) openExternal(href)
   }, true)
 
   // 任务列表：点复选框切换勾选。
@@ -235,6 +351,28 @@ function installEditorInteractions(root: HTMLElement, view: EditorView): void {
 
   setupFootnotePreview(root)
   setupRichCopy(root)
+
+  // 右键：段落锚点与文档链接的动作（生成链接 / 放置链接 / 取消链接 / 更改指向）。
+  // 只在 markdown 上做——JSON、HTML 这些格式没有「段落」这回事。
+  root.addEventListener('contextmenu', (e) => {
+    if (!(e.target instanceof HTMLElement)) return
+    // 先落光标，再弹菜单：浏览器右键不移动插入点，CM6 也只认左键与键盘，
+    // 而菜单里每个动作读的都是 `state.selection.main.head`。
+    placeCaretAtContextMenu(view, e)
+    // 链接上右键：如果是站内链接（锚点 `#id` 或文档 `/d/<id>`），弹我们的菜单——
+    // 用户要能改这个链接（取消、改指向），不然只能去源码模式手改。
+    // 外部链接照旧交给浏览器（复制链接地址那些）。
+    const onLink = e.target.closest('[data-href]')
+    if (onLink) {
+      const href = onLink.getAttribute('data-href') ?? ''
+      if (!href.startsWith('#') && !isDocumentLink(href)) return
+      e.preventDefault()
+      showAnchorMenu(root, view, e.clientX, e.clientY, href)
+      return
+    }
+    e.preventDefault()
+    showAnchorMenu(root, view, e.clientX, e.clientY)
+  })
 
   // 代码块右上角的复制按钮：把围栏里的代码原样写进剪贴板
   root.addEventListener('click', (e) => {
@@ -298,6 +436,25 @@ function installEditorInteractions(root: HTMLElement, view: EditorView): void {
     view.dispatch({ selection: { anchor: from }, scrollIntoView: true })
     view.focus()
   })
+}
+
+/**
+ * 把光标落到右键点到的那一段。
+ *
+ * 浏览器右键不会移动插入点（CM6 也只处理左键与键盘），而右键菜单里的每个动作
+ * 读的都是 `state.selection.main.head`。不先落点的话，「生成链接」标中的是
+ * 上一次光标停在的那一段，用户在 A 段点右键却把锚点设到了别处，
+ * 接着在 B 段「放置链接」时，菜单里当然找不到 A 段（2026-11-09 报的）。
+ *
+ * 选区已经罩住这个位置时不挪：用户可能先选中一段文字，再右键给它加链接。
+ */
+function placeCaretAtContextMenu(view: EditorView, e: MouseEvent): void {
+  const pos = view.posAtCoords({ x: e.clientX, y: e.clientY })
+  if (pos === null) return
+  const selection = view.state.selection.main
+  if (!selection.empty && pos >= selection.from && pos <= selection.to) return
+  if (pos === selection.head) return
+  view.dispatch({ selection: { anchor: pos } })
 }
 
 /** 事件目标所在的表格 widget。 */
@@ -624,6 +781,21 @@ export function setMarkdown(content: string, flushHistory = false): void {
   handle.setText(content, flushHistory)
 }
 
+/**
+ * 换一份文档，连格式一起换。
+ *
+ * 与 setMarkdown 的区别：这里会把语言支持与所见即所得装饰层一起切成这份格式该有的样子。
+ * JSON、HTML 这些格式必须走源码模式——markdown 的装饰层靠 markdown 语法树工作，
+ * 拿它画 JSON 会把 JSON 认成「段落 + 链接」，画 HTML 会把整份文件渲染成一个 widget，
+ * 用户看到的就不是自己写的代码了。
+ *
+ * `extension` 是小写扩展名（含点，如 '.json'）。
+ */
+export function setDocument(content: string, extension: string, flushHistory = true): void {
+  if (!handle) return
+  handle.setDocument(content, extension, flushHistory)
+}
+
 export function getEditorView(): EditorView | null {
   return handle?.getView() ?? null
 }
@@ -650,6 +822,16 @@ export function focusEditor(): void {
 // （renderer/slideshow.ts）；这是第二道锁，万一有键漏过来，也落不到没人看得见的页面上。
 export function setEditorEditable(editable: boolean): void {
   handle?.setEditable(editable)
+}
+
+/**
+ * 换掉空文档时那句占位提示。
+ *
+ * 界面语言切了，这句提示也得跟着换：它是一句人话，不是一段装饰。
+ * 走 compartment 重配，不重建整个状态——重建会清掉撤销栈。
+ */
+export function setEditorPlaceholder(text: string): void {
+  handle?.setPlaceholder(text)
 }
 
 // 多个标签共用一个编辑器实例。编辑器状态带着文档、选区和撤销栈，
@@ -722,6 +904,55 @@ export function jumpToLine(line: number): void {
 /** 当前文本（视觉模式下即缓冲区内容）。 */
 export function getText(): string {
   return handle?.getText() ?? ''
+}
+
+/**
+ * 取当前选中的文字。没有选区时返回空串。
+ *
+ * 给「AI 改写」这类需要拿到用户选了什么的功能用。
+ */
+export function getSelectionText(): string {
+  const view = getEditorView()
+  if (!view) return ''
+  const { from, to } = view.state.selection.main
+  if (from === to) return ''
+  return view.state.doc.sliceString(from, to)
+}
+
+/**
+ * 用新文字替换当前的选区。
+ *
+ * 选区为空时什么都不做——没有选区就没有「替换」的对象，
+ * 静默插到光标处会让人以为改写坏了。
+ *
+ * 返回是否替换了。调用方靠它决定要不要提示。
+ */
+export function replaceSelectionText(text: string): boolean {
+  const view = getEditorView()
+  if (!view) return false
+  const { from, to } = view.state.selection.main
+  if (from === to) return false
+  view.dispatch({ changes: { from, to, insert: text } })
+  view.focus()
+  return true
+}
+
+/**
+ * 在光标处插入一段文本；有选区就顶掉选区。
+ *
+ * 和 replaceSelectionText 的区别只有一条：空选区时照样插。
+ * 粘贴就是空选区——那条「没有选区就不动」的规矩在这里会把人贴的内容直接吞掉。
+ */
+export function insertTextAtCursor(text: string): boolean {
+  const view = getEditorView()
+  if (!view) return false
+  const { from, to } = view.state.selection.main
+  view.dispatch({
+    changes: { from, to, insert: text },
+    selection: { anchor: from + text.length }
+  })
+  view.focus()
+  return true
 }
 
 /** 供测试与调试查看装饰层的落点高亮状态。 */

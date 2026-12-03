@@ -18,9 +18,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { join } from 'node:path'
 
 import { assertBuildFresh } from './build-freshness.mjs'
-import { stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
-
-const APP = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
+import { APP_ROOT as APP, electronBinary, stopVerifyApp, verifyWorkdir } from './verify-workdir.mjs'
 assertBuildFresh()
 const { dir: WORK, udd } = verifyWorkdir('features')
 
@@ -866,13 +864,14 @@ async function checkCodeCursor(renderer) {
 async function checkCheatsheet() {
   const source = join(APP, 'resources', 'templates', 'cheatsheet.md')
   const port = 9990 + Math.floor(Math.random() * 9)
-  const child = spawn('npx', ['electron', 'scripts/offscreen-window.cjs', source, `--user-data-dir=${join(WORK, 'udd-cheatsheet')}`,
+  const child = spawn(electronBinary(), ['scripts/offscreen-window.cjs', source, `--user-data-dir=${join(WORK, 'udd-cheatsheet')}`,
     `--remote-debugging-port=${port}`
   ], { cwd: APP, stdio: 'ignore', detached: true })
 
+  let renderer = null
   try {
     const page = await waitTarget(port, (t) => t.type === 'page' && /index\.html/.test(t.url))
-    const renderer = await connect(page.webSocketDebuggerUrl)
+    renderer = await connect(page.webSocketDebuggerUrl)
     await renderer.send('Emulation.setFocusEmulationEnabled', { enabled: true })
     await renderer.send('Emulation.setDeviceMetricsOverride', {
       width: 1200, height: 3600, deviceScaleFactor: 1, mobile: false
@@ -982,7 +981,9 @@ async function checkCheatsheet() {
       gaps > 0 && focused && eventData.html === 0 && (copied.types ?? []).includes('text/html') && copied.htmlLen > 2000,
       `占位=${gaps} 有焦点=${focused} 全文=${docBytes} 字节 事件里 html=${eventData.html} 纯文本=${eventData.text} 剪贴板=${clip}`)
   } finally {
+    renderer?.close()
     stopVerifyApp(join(WORK, 'udd-cheatsheet'))
+    if (child.exitCode === null) child.kill()
   }
 }
 
@@ -1138,13 +1139,14 @@ function main() {
     writeFileSync(join(WORK, 'pixel.png'), PIXEL_PNG)
 
     const port = 9960 + Math.floor(Math.random() * 30)
-    const child = spawn('npx', ['electron', 'scripts/offscreen-window.cjs', source, `--user-data-dir=${udd}`,
+    const child = spawn(electronBinary(), ['scripts/offscreen-window.cjs', source, `--user-data-dir=${udd}`,
       `--remote-debugging-port=${port}`
     ], { cwd: APP, stdio: 'ignore', detached: true })
 
+    let renderer = null
     try {
       const page = await waitTarget(port, (t) => t.type === 'page' && /index\.html/.test(t.url))
-      const renderer = await connect(page.webSocketDebuggerUrl)
+      renderer = await connect(page.webSocketDebuggerUrl)
       // CodeMirror 只为**视口内**的行建 DOM。夹具比一屏长，视口不高的话下半段根本不在
       // DOM 里，会被误判成「没渲染」。先把视口撑到能装下整篇，再量。
       await renderer.send('Emulation.setDeviceMetricsOverride', {
@@ -1849,7 +1851,11 @@ function main() {
       await checkSelectionVisibility(renderer)
       reportChecks()
     } finally {
+      // 调试 socket 与子进程都要收掉，不然事件循环不空，脚本跑完了也不退出
+      // （2026-10-26 在 Windows 上撞到：断言全过，进程却一直挂着）。
+      renderer?.close()
       stopVerifyApp(udd)
+      if (child.exitCode === null) child.kill()
       await sleep(300)
       rmSync(WORK, { recursive: true, force: true })
     }

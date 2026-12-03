@@ -10,6 +10,29 @@ mobile/ios/ColaMDReader.xcodeproj/project.xcworkspace/
 mobile/ios/ColaMDReader.xcodeproj/xcuserdata/
 vscode-extension/*.vsix
 dist-web/
+dist-webapp/
+
+# 本地开发用的数据库与备份目录（PGlite 的数据目录，体积大且是本机状态）
+.colamd-data/
+.colamd-data.backup-*/
+.colamd-data.corrupt-*/
+.colamd-data-backup-*/
+.colamd-data.bak-*/
+.colamd-data.broken-*/
+.colamd-test-data/
+.colamd-recover/
+
+# 本机状态与临时产物：服务器日志、截图、迁移出来的真实用户文档、个人草稿。
+# 这些都不该进仓库——尤其 migration/ 里有用户邮箱和数据。
+.server.err
+.server.out
+.shots/
+.tmp-*.png
+.trae-html-share-packages/
+migration/
+drafts/
+dist-server/
+.vscode/
 
 # tsc -b 的增量缓存（项目的类型检查走 tsc -p <cfg> --noEmit，不会产出它）
 *.tsbuildinfo

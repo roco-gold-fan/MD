@@ -184,7 +184,7 @@ function blockNodes(nodes: MarkdownNode[] | undefined, sourcePath: string | null
 export async function markdownToDocx(input: DocxExportInput): Promise<Buffer> {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(input.content) as MarkdownNode
   const document = new Document({
-    creator: 'ColaMD',
+    creator: '明应开物',
     title: input.sourcePath ? basename(input.sourcePath, extname(input.sourcePath)) : 'Untitled',
     sections: [{ children: blockNodes(tree.children, input.sourcePath, input.images) }],
   })
